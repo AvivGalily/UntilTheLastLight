@@ -62,7 +62,7 @@ namespace Game
         public void StopForPlayerDeath(){StopSound();voice.Stop();impact.Stop();}
         public bool TryTrigger(GameSession game)
         {
-            if(Seen||game.Completed||!game.State.Running||game.IsSafe)return false;
+            if(Seen||game.GateOpen||game.Completed||!game.State.Running||game.IsSafe)return false;
             Vector3 chest=hangPosition+Vector3.up*1.1f;
             if(Vector3.Distance(game.player.transform.position,transform.position)>10.5f)return false;
             Vector3 viewport=game.player.view.WorldToViewportPoint(chest);

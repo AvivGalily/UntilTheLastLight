@@ -80,7 +80,11 @@ namespace Game.Editor
             Vector3 released=beast.transform.position;int stalledCruiseFrames=0;
             for(int i=0;i<240&&beast.Strikes==0;i++)
             {
+                Vector3 oldPosition=beast.transform.position;
                 game.Condition.Tick(Dt,false,game.tuning.player);lab.Simulate(Dt,game);Physics.SyncTransforms();
+                var travel=Vector3.ProjectOnPlane(beast.transform.position-oldPosition,Vector3.up);
+                if(travel.sqrMagnitude>.00001f)
+                    Require(Vector3.Dot(beast.transform.forward,travel.normalized)>.995f,"aquatic actor moving sideways through a corner");
                 Require(beast.ActualSpeed<3.95f,"pursuit exceeded speed cap");
                 if(i>12&&Vector3.Distance(beast.transform.position,game.player.transform.position)>3&&beast.ActualSpeed<3.5f)stalledCruiseFrames++;
                 if(i%40==39)Debug.Log("PURSUIT outside "+((i+1)*Dt)+": "+Navigation(game));

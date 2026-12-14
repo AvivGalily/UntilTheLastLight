@@ -27,7 +27,13 @@ namespace Game.Editor
                 var ids=new HashSet<string>();foreach(var item in game.items)if(!item||string.IsNullOrEmpty(item.persistentId)||!ids.Add(item.persistentId))throw new Exception("Duplicate/missing persistent item ID.");
                 if(!NavMesh.SamplePosition(game.cabinSpawn.position,out _,2,NavMesh.AllAreas))throw new Exception("Checkpoint is outside navigation.");
                 foreach(var root in game.gameObject.scene.GetRootGameObjects())foreach(var transform in root.GetComponentsInChildren<Transform>(true))if(GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(transform.gameObject)>0)throw new Exception("Missing script: "+transform.name);
-                if(name=="ForestGame"){ValidateArt(game);ValidateIntro(game);}
+                if(name=="ForestGame")
+                {
+                    if(!game.cemetery||game.cemetery.skeletons.Length!=8||!game.cemetery.boss||!game.cemetery.boss.boss||!game.cemetery.keyCollider||game.cemetery.keyVisual.parent!=game.cemetery.boss.rig.neck
+                        ||game.cemetery.projectiles.Length!=6||!game.cemetery.boss.fireCharge||!game.cemetery.boss.fireCastClip
+                        ||game.cemetery.GetComponentsInChildren<GraveInscription>().Length!=13||Array.Exists(game.wildlife.treeVisuals,t=>!t))throw new Exception("Cemetery, guardian key/fireballs or surviving forest wind bindings are missing.");
+                    ValidateArt(game);ValidateIntro(game);
+                }
             }
             Debug.Log("VALIDATION PASS: wired scenes, unique IDs, navigation, URP, no missing scripts.");
         }

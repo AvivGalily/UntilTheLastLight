@@ -13,6 +13,7 @@ namespace Game.Tests
         [TestCase("EquipShotgun",Key.Numpad2)]
         [TestCase("BatterySwap",Key.R)]
         [TestCase("BatterySwap",Key.B)]
+        [TestCase("Dodge",Key.Space)]
         [TestCase("Reload",Key.T)]
         public void EquipmentBindingResolvesToARealKeyboardControl(string name,Key key)
         {

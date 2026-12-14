@@ -3,7 +3,8 @@ namespace Game
 {
     public sealed class PlayerCondition
     {
-        public bool Wounded => physicalWound || FireRecoveryRemaining > 0 || AquaticRecoveryRemaining>0;
+        public bool Wounded => physicalWound || FireRecoveryRemaining > 0 || AquaticRecoveryRemaining>0 || SwordRecoveryRemaining>0;
+        public float SwordRecoveryRemaining {get;private set;}
         public float AquaticRecoveryRemaining {get;private set;}
         public bool PhysicalWound => physicalWound;
         public float FireRecoveryRemaining { get; private set; }
@@ -23,6 +24,7 @@ namespace Game
             if(dt<=0)return;
             FireRecoveryRemaining=Mathf.Max(0,FireRecoveryRemaining-dt);
             AquaticRecoveryRemaining=Mathf.Max(0,AquaticRecoveryRemaining-dt);
+            SwordRecoveryRemaining=Mathf.Max(0,SwordRecoveryRemaining-dt);
             Invulnerability = Mathf.Max(0, Invulnerability - dt);
             shelterTime = safe ? shelterTime + dt : 0;
             if (shelterTime >= tuning.woundRecovery) physicalWound = false;
@@ -39,6 +41,12 @@ namespace Game
             if(AquaticRecoveryRemaining>0)Dead=true;else AquaticRecoveryRemaining=5;
             return true;
         }
-        public void Restore(bool wounded,float fireRemaining=0,float aquaticRemaining=0) { physicalWound = wounded; FireRecoveryRemaining=Mathf.Clamp(fireRemaining,0,10);AquaticRecoveryRemaining=Mathf.Clamp(aquaticRemaining,0,5);Dead = false; Invulnerability = 10; shelterTime = 0; }
+        public bool HitSword()
+        {
+            if(Dead)return false;
+            if(SwordRecoveryRemaining>0)Dead=true;else SwordRecoveryRemaining=5;
+            return true;
+        }
+        public void Restore(bool wounded,float fireRemaining=0,float aquaticRemaining=0,float swordRemaining=0) { physicalWound = wounded; FireRecoveryRemaining=Mathf.Clamp(fireRemaining,0,10);AquaticRecoveryRemaining=Mathf.Clamp(aquaticRemaining,0,5);SwordRecoveryRemaining=Mathf.Clamp(swordRemaining,0,5);Dead = false; Invulnerability = 10; shelterTime = 0; }
     }
 }

@@ -32,8 +32,25 @@ namespace Game
             foreach(var e in game.wolves)
             {if(e.Alive&&Aim(eyes,e.transform.position+Vector3.up*.65f,game,ref nearest)){wolf=e;head=null;}}
             var aquatic=game.researchSpecimen?game.researchSpecimen.monster:null;
-            if(aquatic&&aquatic.CanBeHit&&(AimCollider(eyes,aquatic.hitCollider,game,ref nearest)||Aim(eyes,aquatic.AimPoint,game,ref nearest))){aquatic.Hit();Hits++;}
-            else if(head){head.Hit(2);Hits++;}else if(wolf){wolf.Hit();wolf.Hit();Hits++;}
+            bool aquaticHit=aquatic&&aquatic.CanBeHit&&(AimCollider(eyes,aquatic.hitCollider,game,ref nearest)||Aim(eyes,aquatic.AimPoint,game,ref nearest));
+            CryptSkeleton skeleton=null;
+            if(game.cemetery)
+            {
+                foreach(var enemy in game.cemetery.skeletons)
+                    if(enemy.CanBeHit&&(AimCollider(eyes,enemy.hitCollider,game,ref nearest)||Aim(eyes,enemy.AimPoint,game,ref nearest))){skeleton=enemy;aquaticHit=false;}
+                var guardian=game.cemetery.boss;
+                if(guardian.CanBeHit&&(AimCollider(eyes,guardian.hitCollider,game,ref nearest)||Aim(eyes,guardian.AimPoint,game,ref nearest))){skeleton=guardian;aquaticHit=false;}
+            }
+            if(skeleton||aquaticHit||head||wolf)
+            {
+                Vector3 point=skeleton?skeleton.AimPoint:aquaticHit?aquatic.AimPoint:head?head.AimPoint:wolf.transform.position+Vector3.up*.65f;
+                if(skeleton)skeleton.Hit(true,eyes.position);
+                else if(aquaticHit)aquatic.Hit();
+                else if(head)head.Hit(2);
+                else {wolf.Hit();wolf.Hit();}
+                bool alive=skeleton?skeleton.Alive:aquaticHit?aquatic.Alive:head?head.Alive:wolf.Alive;
+                game.Combat.Contact(game,point,!alive,skeleton);Hits++;
+            }
             return true;
         }
         static bool Aim(Transform eyes,Vector3 target,GameSession game,ref float nearest)

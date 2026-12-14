@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>מפגשים ביער · Until the Last Light</title>
+<style>
+:root{color-scheme:dark;--ivory:#f3e3c5;--muted:#a4b7b9;--line:#334244;--card:#192327}
+*{box-sizing:border-box}
+body{margin:0;background:#0a1115;color:#dce6e7;font:16px/1.5 "Segoe UI",Arial,sans-serif}
+main{width:min(1160px,94vw);margin:auto;padding:34px 0}
+h1,h2,p{margin:0}
+h1{font-size:clamp(28px,3.2vw,43px);font-weight:500;line-height:1.28}
+h2{font-size:23px;font-weight:500;color:var(--ivory)}
+p{color:var(--muted);max-width:68ch;font-size:15px}
+small{color:var(--ivory);font-size:11px;letter-spacing:.24em}
+header,footer,.tools,.block{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,footer,.block{justify-content:space-between}
+#choices{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:23px 0 18px}
+button,a{color:#dce6e7;font:inherit;cursor:pointer}
+button{padding:6px 14px;background:var(--card);border:1px solid var(--line);border-radius:5px}
+a{color:var(--ivory);text-underline-offset:4px}
+button:hover,button:focus-visible{border-color:var(--ivory)}
+button[aria-pressed=true]{color:#172124;background:var(--ivory);border-color:var(--ivory)}
+#choices button{overflow:hidden;display:flex;padding:0;align-items:center;justify-content:flex-start;gap:11px;font-size:14px;text-align:right}
+#choices img{width:38%;object-fit:cover;aspect-ratio:1/1}
+#choices button[aria-pressed=false] img{opacity:.73}
+#panel{display:grid;grid-template-columns:1.32fr 1fr;gap:18px;align-items:start}
+#split{position:relative;direction:ltr;aspect-ratio:3/2;border-radius:7px;overflow:hidden;background:#0c1315;--x:32%}
+#split img,input{position:absolute;inset:0;margin:0;width:100%;height:100%;pointer-events:none}
+#old{clip-path:inset(0 calc(100% - var(--x)) 0 0)}
+#line{position:absolute;left:var(--x);height:100%;width:1.5px;background:var(--ivory)}
+#line:after{content:"↔";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--ivory);color:#192321;text-align:center;width:36px;height:36px;border-radius:50%;font:22px/36px Arial}
+input{opacity:0;cursor:ew-resize;pointer-events:auto;direction:ltr}
+#split:focus-within{outline:2px solid var(--ivory);outline-offset:4px}
+#split span{position:absolute;bottom:12px;background:#0b1219cf;border-radius:4px;padding:3px 11px;font-size:14px}
+video{background:#060c0f;width:100%;aspect-ratio:16/9;border-radius:7px;display:block}
+.block{margin:13px 0}
+.tools{font-size:14px;gap:6px}
+footer{border-top:1px solid var(--line);margin-top:28px;padding:18px 0;color:var(--muted);font-size:14px}
+@media(max-width:900px){#panel{grid-template-columns:1fr}#choices{grid-template-columns:repeat(3,1fr)}#choices img{width:33%}main{max-width:690px}#choices button{gap:5px;font-size:13px}}
+</style>
+</head>
+<body><main>
+<header><div><small dir="ltr">UNTIL THE LAST LIGHT</small><h1>מפגשים ביער</h1></div>
+<p>בחרו יצור, גררו את הקו להשוואה וצפו בתנועה שלו מתוך המשחק.</p></header>
+<nav id="choices" aria-label="בחירת יצור"></nav>
+<div id="panel">
+<section>
+<div id="split">
+<img id="current" alt="המראה החדש" draggable="false"><img id="old" alt="המראה הקודם" draggable="false">
+<span style="left:12px">לפני</span><span style="right:12px">אחרי</span><div id="line"></div>
+<input type="range" value="32" id="slider" aria-label="אחוז הצילום המקורי בתמונה">
+</div>
+<div class="block"><h2 id="who"></h2><div class="tools">
+<button id="front">חזית</button><button id="side">צד</button><a id="full">גודל מלא</a>
+</div></div><p aria-live="polite" id="details"></p>
+</section>
+<section>
+<video id="reel" controls muted playsinline preload="metadata" src="Creatures/Motion.mp4" poster="Creatures/walker0.png"></video>
+<div class="block"><h2>בתנועה</h2><div class="tools">
+<button id="repeat" aria-pressed="true">חזרה על הקטע</button><button id="slow" aria-pressed="false">הילוך איטי</button>
+</div></div>
+<p>כל קטע נמשך שלוש שניות. בטלו את החזרה כדי לצפות בכל השישה ברצף. הסרטון שקט וצולם ב־Unity במצלמת מעקב, במסלולים מבוקרים ובקצב של 24 פריימים לשנייה.</p>
+</section>
+</div>
+<footer><a href="Creatures/Motion.mp4">לסרטון המלא</a><span>שמורת האורן השחור</span><a href="ForestGraphics.html">להשוואת נופי היער</a></footer>
+</main>
+<script>
+const data=[
+ ['walker','ההולך','קפלי עור מקיפים את הפה ושורות השיניים נשארות צמודות לחך. שמונה הרגליים מתחלפות בפנייה והראש נוטה לפני הנשיכה.'],
+ ['wolf','הזאב','במבט מהצד אפשר לראות את קו הצוואר והשכמות אחרי הסרת שכבת השיער הנוספת. במרדף הראש יורד, הרגליים מתכופפות והזנב מגיב לשינוי הכיוון.'],
+ ['cinder','ראש האפר','הקרקפת החשופה נמשכת אל קפלי הלחיים. שש הרגליים נעות בקבוצות לסירוגין והראש נרתע כשהיצור נפגע.'],
+ ['research','יצור המעבדה','קפלי הזימים מתחברים ללחיים. בזמן המרדף הגוף פונה לכיוון ההתקדמות והראש עוקב אחרי השחקן.'],
+ ['skeleton','השלד','ארובות עיניים שקועות ושאריות רקמה בין הצלעות. האגן מעביר משקל מרגל לרגל והכתפיים מסתובבות עם הצעד.'],
+ ['warden','שומר הקריפטה','שולי מתכת מקיפים את הלחיים ואת לוח החזה. השומר שותל את הרגליים לפני שהוא מסובב את פלג הגוף העליון.']
+];
+const $=id=>document.getElementById(id);
+const movie=$('reel');
+let current=0,side=false,repeat=true,slow=false;
+function pressed(button,status){button.setAttribute('aria-pressed',status)}
+function photo(){
+ const [file,title,description]=data[current];
+ const url=file+(side?'67':'0')+'.png';
+ $('current').src=$('full').href='Creatures/'+url;
+ $('old').src='Creatures/old-'+url;
+ $('who').textContent=title;
+ $('details').textContent=description;
+ [...$('choices').children].forEach((b,i)=>pressed(b,i===current));
+ pressed($('front'),!side);pressed($('side'),side);
+}
+function play(){movie.playbackRate=slow ? .5 : 1;movie.play().catch(()=>{});}
+function select(i){current=i;photo();movie.currentTime=i*3;play();}
+data.forEach(([id,name],index)=>{
+ const item=document.createElement('button'),image=new Image();
+ image.src='Creatures/'+id+'0.png';image.alt='';
+ item.append(image,name);item.onclick=()=>select(index);
+ $('choices').append(item);
+});
+$('slider').oninput=()=> $('split').style.setProperty('--x',$('slider').value+'%');
+$('front').onclick=()=>{side=false;photo()};
+$('side').onclick=()=>{side=true;photo()};
+$('repeat').onclick=()=>{repeat=!repeat;pressed($('repeat'),repeat);if(movie.paused)select(current)};
+$('slow').onclick=()=>{slow=!slow;pressed($('slow'),slow);play()};
+function update(){
+ if(!movie.paused&&!movie.seeking){
+  const index=Math.min(5,Math.floor(movie.currentTime/3));
+  if(repeat&&index!==current)movie.currentTime=current*3;
+  else if(!repeat&&index!==current){current=index;photo()}
+ }
+ requestAnimationFrame(update);
+}
+movie.onended=()=>{if(repeat)select(current)};
+photo();update();
+</script>
+</body></html>

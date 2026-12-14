@@ -4,40 +4,40 @@
       "asset": "player_axe_hand_01",
       "side": "R",
       "gripRadius": 0.027,
+      "gripStyle": "raised wrist, closed fingers and opposed thumb around axe handle",
       "upper": "upperarm01.R",
       "lower": "lowerarm01.R",
       "wrist": "wrist.R",
       "geometry": "native CC0 skin and fitted clothing; normalized arm-only bone weights; proper rotation without reflection",
       "source": "hanging_survivor_01.blend",
-      "runtime": "length-preserving shoulder/elbow/wrist IK with same-hand palm-directed elbow plane and distributed native forearm twist; no vertex shear",
-      "gripStyle": "raised wrist, closed fingers and opposed thumb around axe handle",
-      "reference": "ArtSource/References/EquipmentGrips/sources.json"
+      "reference": "ArtSource/References/EquipmentGrips/sources.json",
+      "runtime": "length-preserving shoulder/elbow/wrist IK with same-hand palm-directed elbow plane and distributed native forearm twist; no vertex shear"
     },
     {
       "asset": "player_shotgun_hand_01",
       "side": "R",
       "gripRadius": 0.03,
+      "gripStyle": "upper stock saddle with opposed thumb and separate trigger finger",
       "upper": "upperarm01.R",
       "lower": "lowerarm01.R",
       "wrist": "wrist.R",
       "geometry": "native CC0 skin and fitted clothing; normalized arm-only bone weights; proper rotation without reflection",
       "source": "hanging_survivor_01.blend",
-      "runtime": "length-preserving shoulder/elbow/wrist IK with same-hand palm-directed elbow plane and distributed native forearm twist; no vertex shear",
-      "gripStyle": "upper stock saddle with opposed thumb and separate trigger finger",
-      "reference": "ArtSource/References/EquipmentGrips/sources.json"
+      "reference": "ArtSource/References/EquipmentGrips/sources.json",
+      "runtime": "length-preserving shoulder/elbow/wrist IK with same-hand palm-directed elbow plane and distributed native forearm twist; no vertex shear"
     },
     {
       "asset": "player_flashlight_hand_01",
       "side": "L",
       "gripRadius": 0.04,
+      "gripStyle": "overhand cylinder, palm above and thumb at rear switch",
       "upper": "upperarm01.L",
       "lower": "lowerarm01.L",
       "wrist": "wrist.L",
       "geometry": "native CC0 skin and fitted clothing; normalized arm-only bone weights; proper rotation without reflection",
       "source": "hanging_survivor_01.blend",
-      "runtime": "length-preserving shoulder/elbow/wrist IK with same-hand palm-directed elbow plane and distributed native forearm twist; no vertex shear",
-      "gripStyle": "overhand cylinder, palm above and thumb at rear switch",
-      "reference": "ArtSource/References/EquipmentGrips/sources.json"
+      "reference": "ArtSource/References/EquipmentGrips/sources.json",
+      "runtime": "length-preserving shoulder/elbow/wrist IK with same-hand palm-directed elbow plane and distributed native forearm twist; no vertex shear"
     }
   ]
 }

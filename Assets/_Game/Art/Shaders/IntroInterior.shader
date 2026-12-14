@@ -11,6 +11,7 @@ Shader "Last Light/Intro interior"
         _Pattern("Grain / woven fabric",Range(0,1))=0
         _GrainScale("Grain density",Float)=120
         _GrainDepth("Relief",Range(0,.3))=.12
+        _Cuff("Canvas jacket",Float)=0
         _Cull("Cull",Float)=2
     }
     SubShader
@@ -36,7 +37,7 @@ Shader "Last Light/Intro interior"
             TEXTURE2D(_BumpMap);SAMPLER(sampler_BumpMap);
             CBUFFER_START(UnityPerMaterial)
             float4 _BaseMap_ST,_BaseColor;
-            float _BumpScale,_Smoothness,_Metallic,_Pattern,_GrainScale,_GrainDepth;
+            float _BumpScale,_Smoothness,_Metallic,_Pattern,_GrainScale,_GrainDepth,_Cuff;
             CBUFFER_END
             struct A {float4 p:POSITION;float3 n:NORMAL;float4 t:TANGENT;float2 uv:TEXCOORD0;UNITY_VERTEX_INPUT_INSTANCE_ID};
             struct V {float4 p:SV_POSITION;float2 uv:TEXCOORD0;float3 world:TEXCOORD1;half3 n:TEXCOORD2;half4 tangent:TEXCOORD3;float4 shadow:TEXCOORD4;half fog:TEXCOORD5;UNITY_VERTEX_INPUT_INSTANCE_ID UNITY_VERTEX_OUTPUT_STEREO};
@@ -71,7 +72,30 @@ Shader "Last Light/Intro interior"
                 d.viewDirectionWS=GetWorldSpaceNormalizeViewDir(v.world);d.shadowCoord=v.shadow;d.shadowMask=1;d.bakedGI=SampleSH(d.normalWS);d.normalizedScreenSpaceUV=GetNormalizedScreenSpaceUV(v.p);
                 SurfaceData s=(SurfaceData)0;s.albedo=SAMPLE_TEXTURE2D(_BaseMap,sampler_BaseMap,v.uv).rgb*_BaseColor.rgb*lerp(1,.85+.3*h,aa);
                 s.alpha=1;s.metallic=_Metallic;s.smoothness=saturate(_Smoothness+(h-.5)*.12*aa);s.occlusion=1;s.normalTS=detail;
-                half4 colour=UniversalFragmentPBR(d,s);colour.rgb=MixFog(colour.rgb,v.fog);return colour;
+                if(_Cuff>.5)
+                {
+                    // Rest-pose sleeve UVs keep the braid on the folded cuff under IK.
+                    float2 panel=v.uv/_BaseMap_ST.xy;
+                    float2 coord=panel*float2(1,1.0/2.3);
+                    float hem=min(abs(coord.y-.023),abs(coord.y-.037));
+                    float seam=abs(frac(coord.x*2+.12)-.5)*.5;
+                    float thread=(1-smoothstep(.00066,.0017,hem))*(1-smoothstep(.30,.43,abs(frac(panel.x*52)-.5)));
+                    thread=max(thread,(1-smoothstep(.001,.0032,abs(seam-.012)))*(1-smoothstep(.30,.43,abs(frac(coord.y*168)-.5))));
+                    float trim=1-smoothstep(.042,.048,coord.y);
+                    float wear=Noise(panel*float2(21,32))*.61+Noise(panel*71)*.39;
+                    s.albedo*=lerp(.58,1.31,wear)*lerp(1,.58,trim)*smoothstep(-.002,.009,seam);
+                    s.albedo+=half3(.076,.052,.021)*smoothstep(.61,.82,wear);
+                    s.albedo=lerp(s.albedo,half3(.23,.165,.08),.82*thread);
+                    s.smoothness=.24+.11*trim+.17*wear;
+                }
+                half4 colour=UniversalFragmentPBR(d,s);
+                if(_Cuff>.5)
+                {
+                    float softRim=pow(1-saturate(dot(d.normalWS,d.viewDirectionWS)),3);
+                    colour.rgb+=_MainLightColor.rgb*softRim*.027h;
+                    colour.rgb/=1+max(0,max(colour.r,max(colour.g,colour.b))-.31)*2.35;
+                }
+                colour.rgb=MixFog(colour.rgb,v.fog);return colour;
             }
             ENDHLSL
         }

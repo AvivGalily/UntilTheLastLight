@@ -53,7 +53,7 @@ namespace Game.Tests
         [Test] public void SaveRoundTripPreservesPartialPickups()
         {var data=Snapshot();var copy=JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(data));SaveService.Validate(copy);Assert.That(copy.pickups[0].remaining,Is.EqualTo(1));Assert.That(copy.charge,Is.EqualTo(23));}
         [Test] public void SaveRejectsImpossibleQuestState()
-        {var data=Snapshot();data.completed=true;Assert.Throws<InvalidDataException>(()=>SaveService.Validate(data));data.powerOn=true;Assert.Throws<InvalidDataException>(()=>SaveService.Validate(data));data.gateKey=data.gateUnlocked=true;data.research.phase=5;data.research.health=0;SaveService.Validate(data);data.fuse=true;Assert.Throws<InvalidDataException>(()=>SaveService.Validate(data));}
+        {var data=Snapshot();data.completed=true;Assert.Throws<InvalidDataException>(()=>SaveService.Validate(data));data.powerOn=true;Assert.Throws<InvalidDataException>(()=>SaveService.Validate(data));data.gateKey=data.gateUnlocked=true;data.research.phase=5;data.research.health=0;Assert.Throws<InvalidDataException>(()=>SaveService.Validate(data));data.cryptKey=data.cryptUnlocked=true;data.crypt.bossAwake=true;data.crypt.boss.health=0;data.crypt.boss.phase=3;SaveService.Validate(data);data.fuse=true;Assert.Throws<InvalidDataException>(()=>SaveService.Validate(data));}
         [TestCase("שלום 35% עולם","םלוע 35% םולש")]
         [TestCase("לחץ E לפתיחה","החיתפל E ץחל")]
         [TestCase("מסמך (12)","(12) ךמסמ")]
@@ -63,7 +63,7 @@ namespace Game.Tests
         [Test] public void LegacySaveMigratesWithoutGrantingMap()
         {
             string dir=Path.Combine(Path.GetTempPath(),"LastLightLegacy-"+Guid.NewGuid());string path=Path.Combine(dir,"save.json");
-            try{Directory.CreateDirectory(dir);var data=Snapshot();data.schemaVersion=1;File.WriteAllText(path,JsonUtility.ToJson(data));var loaded=new SaveService(path).Load(out _);Assert.That(loaded.schemaVersion,Is.EqualTo(6));Assert.False(loaded.mapAcquired);Assert.False(loaded.axe);Assert.IsEmpty(loaded.deadWolves);Assert.That(loaded.charge,Is.EqualTo(23));}
+            try{Directory.CreateDirectory(dir);var data=Snapshot();data.schemaVersion=1;File.WriteAllText(path,JsonUtility.ToJson(data));var loaded=new SaveService(path).Load(out _);Assert.That(loaded.schemaVersion,Is.EqualTo(7));Assert.False(loaded.mapAcquired);Assert.False(loaded.axe);Assert.IsEmpty(loaded.deadWolves);Assert.That(loaded.charge,Is.EqualTo(23));}
             finally{if(Directory.Exists(dir))Directory.Delete(dir,true);}
         }
         [Test] public void MapAndRecoveredDocumentsSurviveSaveLoad()

@@ -2,8 +2,8 @@ Shader "Last Light/Blackpine night sky"
 {
     Properties
     {
-        _Horizon("Horizon", Color) = (.055,.095,.12,1)
-        _Zenith("Zenith", Color) = (.006,.018,.035,1)
+        _Horizon("Horizon", Color) = (.105,.127,.132,1)
+        _Zenith("Zenith", Color) = (.027,.039,.048,1)
         _MoonDirection("Moon direction", Vector) = (.3,.6,.5,0)
     }
     SubShader
@@ -17,31 +17,43 @@ Shader "Last Light/Blackpine night sky"
             #pragma fragment Frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             CBUFFER_START(UnityPerMaterial)
-                float4 _Horizon, _Zenith, _MoonDirection;
+                float4 _Horizon,_Zenith,_MoonDirection;
             CBUFFER_END
+            TEXTURE2D(_BlackpineNoise);SAMPLER(sampler_BlackpineNoise);
+            float _WeatherSeconds;
             struct Attributes { float4 positionOS : POSITION; };
             struct Varyings { float4 positionCS : SV_POSITION; float3 direction : TEXCOORD0; };
             Varyings Vert(Attributes input)
             {
                 Varyings output;
-                output.positionCS = TransformObjectToHClip(input.positionOS.xyz);
-                output.direction = input.positionOS.xyz;
+                output.positionCS=TransformObjectToHClip(input.positionOS.xyz);
+                output.direction=input.positionOS.xyz;
                 return output;
             }
-            half4 Frag(Varyings input) : SV_Target
+            float Cloud(float2 p){return SAMPLE_TEXTURE2D(_BlackpineNoise,sampler_BlackpineNoise,p).r;}
+            half4 Frag(Varyings input):SV_Target
             {
-                float3 d = normalize(input.direction);
-                float height = pow(saturate(d.y), .55);
-                float3 color = lerp(_Horizon.rgb, _Zenith.rgb, height);
-                float alignment = dot(d, normalize(_MoonDirection.xyz));
-                float disk = smoothstep(.99965,.99988,alignment);
-                float halo = pow(saturate(alignment),180)*.06;
-                color += float3(.55,.68,.78)*(disk*.58+halo*.4);
-                float2 uv = float2(atan2(d.x,d.z)/6.283185+0.5,asin(d.y)/3.14159+0.5)*450;
-                float2 cell = floor(uv);
-                float hash = frac(sin(dot(cell,float2(127.1,311.7)))*43758.5453);
-                float star = (1-smoothstep(.015,.09,length(frac(uv)-.5)))*step(.988,hash)*smoothstep(.1,.45,d.y);
-                color += star*float3(.035,.042,.048);
+                float3 d=normalize(input.direction),moon=normalize(_MoonDirection.xyz);
+                float height=saturate(d.y);
+                float alignment=saturate(dot(d,moon));
+                float2 p=d.xz/(height+.16)*.125+_WeatherSeconds*float2(.00053,-.00017);
+                float cover=Cloud(p)*.62+Cloud(p*2.75+.29)*.27+Cloud(p.yx*7.5)*.11;
+                float skyMask=smoothstep(.06,.35,height);
+                float cloud=smoothstep(.39,.68,cover)*skyMask;
+                float3 color=lerp(_Horizon.rgb,_Zenith.rgb,pow(height,.69));
+                float2 uv=float2(atan2(d.x,d.z),asin(clamp(d.y,-1,1)))*89;
+                float hash=frac(sin(dot(floor(uv),float2(127.1,311.7)))*43758.5453);
+                float star=(1-smoothstep(.01,.115,length(frac(uv)-.5)))*step(.987,hash);
+                color+=star*hash*skyMask*(1-cloud)*float3(.12,.16,.21);
+                float radius=length(d-moon);
+                float disk=1-smoothstep(.026,.0285,radius);
+                float crater=Cloud((d.xy-moon.xy)*3.2)*.67+Cloud(d.xy*16)*.33;
+                float maria=.52+smoothstep(.31,.58,crater)*.35+.12*crater;
+                float halo=pow(alignment,9)*.035+pow(alignment,63)*.081+pow(alignment,350)*.18;
+                float rim=cloud*(1-cloud)*pow(alignment,12)*.14;
+                color=lerp(color,color*.37+half3(.005,.009,.014),cloud);
+                color+=float3(.49,.76,1)*(halo*(1-.77*cloud)+rim)*smoothstep(0,.13,height);
+                color+=float3(.76,.91,1)*disk*maria*2.9*(1-.84*cloud);
                 return half4(color,1);
             }
             ENDHLSL

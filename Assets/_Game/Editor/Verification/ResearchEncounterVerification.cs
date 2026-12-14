@@ -28,9 +28,9 @@ namespace Game.Editor
             catch(Exception e){Debug.LogException(e);exit=1;}
             finally{SessionState.SetBool("LastLight.ResearchEncounterVerify",false);GameSession.VerificationSaveDirectory=null;if(Application.isBatchMode)EditorApplication.Exit(exit);else EditorApplication.isPlaying=false;}
         }
-        static void Place(GameSession g,Vector3 p,Vector3 target)
+        internal static void Place(GameSession g,Vector3 p,Vector3 target)
         {g.player.Teleport(p,0);g.player.Simulate(g.tuning.player,Vector2.zero,Vector2.zero,false,false,.01f);g.player.view.transform.LookAt(target);Physics.SyncTransforms();}
-        static void PressE(GameSession g)
+        internal static void PressE(GameSession g)
         {
             var keyboard=InputSystem.AddDevice<Keyboard>();var routing=InputSystem.settings.editorInputBehaviorInPlayMode;var background=InputSystem.settings.backgroundBehavior;
             InputSystem.settings.editorInputBehaviorInPlayMode=InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;InputSystem.settings.backgroundBehavior=InputSettings.BackgroundBehavior.IgnoreFocus;
@@ -56,6 +56,7 @@ namespace Game.Editor
             Require(Mathf.Abs(lab.alarmClip.length-5)<.01f&&!lab.GetComponent<SafeLight>(),"alarm length or tank shelter");
             Require(GameObject.Find("Research laboratory equipment").GetComponentsInChildren<Transform>().Count(t=>t.name.StartsWith("Archive specimen jar "))==28,"missing archive specimens");
             Place(g,release.transform.position+new Vector3(0,-release.transform.position.y+ForestLayout.Research.y,1),release.GetComponent<Collider>().bounds.center);PressE(g);
+            Require(g.State.Running,"E must keep play active");
             Require(lab.Phase==ResearchPhase.Draining,"actual E does not activate release button: "+g.InteractionPrompt);Require(!lab.Release(g),"button can retrigger");
             lab.Simulate(2.5f,g);Require(Mathf.Abs(lab.WaterFraction-.5f)<.001f&&lab.alarmLight.enabled,"alarm/drain not synchronized");
             g.Pause();float elapsed=lab.PhaseTime;var pose=lab.suspended.localPosition;lab.Simulate(20,g);Require(lab.PhaseTime==elapsed&&lab.suspended.localPosition==pose,"release advances in a menu");g.Resume();lab.SetPaused(false);
@@ -100,7 +101,12 @@ namespace Game.Editor
             Require(!g.TryUnlockGate()&&!g.GateOpen,"key alone opens an unpowered gate");
             g.items.First(i=>i.persistentId=="service_fuse").Use(g);g.items.First(i=>i.persistentId=="cabin_circuit").Use(g);Require(g.PowerOn&&!g.GateOpen,"fuse alone opens the locked gate");
             Physics.SyncTransforms();Require(Physics.Raycast(ForestLayout.Gate+new Vector3(0,1,-3),Vector3.forward,6,g.SolidMask,QueryTriggerInteraction.Ignore),"closed powered gate collider missing");
-            Place(g,ForestLayout.Cabin+new Vector3(2.14f,0,-2.2f),keyLock.GetComponent<Collider>().bounds.center);PressE(g);Require(g.GateOpen&&g.GateUnlocked,"actual E did not turn cabin lock: "+g.InteractionPrompt);
+            Place(g,ForestLayout.Cabin+new Vector3(2.14f,0,-2.2f),keyLock.GetComponent<Collider>().bounds.center);PressE(g);Require(g.GateUnlocked,"actual E did not turn cabin lock: "+g.InteractionPrompt);
+            if(g.cemetery)
+            {
+                Require(!g.GateOpen,"research key bypasses the new ossuary lock");CemeteryVerification.SeedRecoveredKey(g);
+                var second=g.items.First(i=>i.kind==ItemKind.CryptLock);Place(g,ForestLayout.Cabin+new Vector3(2.77f,0,-2.2f),second.GetComponent<Collider>().bounds.center);PressE(g);Require(g.CryptUnlocked&&g.GateOpen,"second key lock does not open powered gate");
+            }
             typeof(GameSession).GetMethod("GatePresentation",BindingFlags.NonPublic|BindingFlags.Instance).Invoke(g,new object[]{3f});Physics.SyncTransforms();
             Require(Quaternion.Angle(g.cabinKeySwitch.localRotation,Quaternion.identity)>85&&!Physics.Raycast(ForestLayout.Gate+new Vector3(0,1,-3),Vector3.forward,6,g.SolidMask,QueryTriggerInteraction.Ignore),"key turn/gate opening presentation");
             g.SaveCheckpoint("Research verification");g.Continue();Require(g.Inventory.HasGateKey&&g.GateOpen&&lab.Phase==ResearchPhase.Dead&&!lab.lootCollider.enabled,"saved kill/key/lock not restored");Require(!lab.Release(g),"saved encounter can release twice");

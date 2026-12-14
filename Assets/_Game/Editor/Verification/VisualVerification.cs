@@ -223,6 +223,7 @@ namespace Game.Editor
                     Array.Find(game.items,item=>item.persistentId=="cabin_circuit").Use(game);
                     Require(game.PowerOn,"circuit interaction");
                     Require(!game.GateOpen,"fuse bypasses cabin key lock");Require(game.TryUnlockGate(),"key does not unlock powered gate");
+                    if(game.cemetery){Require(!game.GateOpen,"single key bypasses second cabin lock");CemeteryVerification.SeedRecoveredKey(game);Require(game.TryUnlockCryptLock()&&game.GateOpen,"second key cannot unlock powered gate");}
                     typeof(GameSession).GetMethod("GatePresentation",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance).Invoke(game,new object[]{3f});
                     Physics.SyncTransforms();
                     Require(!Physics.Raycast(ForestLayout.Gate+new Vector3(0,1,-3),Vector3.forward,6,game.SolidMask,QueryTriggerInteraction.Ignore),"open gate is blocked by a fence collider");
@@ -230,8 +231,13 @@ namespace Game.Editor
                     Require(game.PowerOn&&!game.Inventory.HasFuse,"checkpoint restore");
                     Require(game.HasMap&&game.Documents.Contains("note_research"),"map/documents lost on checkpoint restore");
                     Array.Find(game.items,item=>item.persistentId=="north_gate").Use(game);
-                    Require(game.Completed,"gate completion");
-                    game.Continue();Require(game.Completed&&!game.monster.gameObject.activeSelf,"completed checkpoint restored monster");
+                    Require(!game.Completed&&game.Finale.State==NightCircle.Phase.Crossing,"north gate bypassed the clearing");
+                    game.Continue();
+                    Require(!game.Completed&&game.Finale.Fighting&&game.Finale.HP==30&&!game.monster.gameObject.activeSelf,
+                        "gate checkpoint did not restore a fresh duel");
+                    game.Pause();game.Finale.Tick(1,Vector2.zero,Vector2.zero,false,false,true,false,false);
+                    Require(game.Finale.Remaining==0,"paused fight accepted input");
+                    game.Resume();game.ReturnToTitle();Require(!game.Finale.Active,"arena remained active behind title");
                     Require(!failed,"runtime errors were logged");
                     Debug.Log("RUNTIME SMOKE PASS: night wildlife playback, moving dense fog and zero-time freeze, map discovery, four body documents, Hebrew HUD, eight legs/jaw, nonprotective weak bulb, all three research room paths, spawn, pause, power, map save/load and gate.");
                     SessionState.SetBool("LastLight.Smoke",false);EditorApplication.update-=SmokeStep;

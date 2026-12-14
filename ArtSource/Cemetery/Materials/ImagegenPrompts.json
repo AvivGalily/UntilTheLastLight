@@ -1,0 +1,35 @@
+[
+  {
+    "key": "CryptStone",
+    "destination": "ArtSource/Cemetery/Materials/CryptStone_Imagegen.png",
+    "prompt": "Create a single seamless tileable square base-color/albedo PBR game texture, 2048x2048 if possible, of rough weathered grey limestone surface for the walls of an 1800s underground burial crypt. EXTREME realistic photographic material scan detail: granular stone matrix, chipped mineral flecks, small pits, thin fissures, subtle warm limestone and charcoal-grey mottling, occasional dark moisture stains and very sparse desaturated lichen, old dry chalk at pits. One continuous stone surface, NO masonry grid, NO bricks, NO mortar joints, NO discrete objects, NO perspective, NO text. Neutral diffuse cross-polarized flat illumination, no directional lighting, shadows, ambient occlusion or baked specular. Matte natural grey-beige stone, medium values, subtle colors, NOT green. Orthographic face-on material swatch filling every pixel edge to edge, naturally seamless repeat on all four edges. This is a production material albedo texture, not concept art.",
+    "mode": "built-in image_gen",
+    "runtimePbr": {
+      "BaseColor": "Assets/_Game/Art/Textures/CryptStone_BaseColor.png",
+      "Normal": "Assets/_Game/Art/Textures/CryptStone_Normal.png",
+      "Mask": "Assets/_Game/Art/Textures/CryptStone_Mask.png"
+    }
+  },
+  {
+    "key": "CryptBone",
+    "destination": "ArtSource/Cemetery/Materials/CryptBone_Imagegen.png",
+    "prompt": "Create a single seamless tileable square base-color/albedo PBR game texture, 2048x2048 if possible, showing the SURFACE MATERIAL of dry centuries-old human cortical bone. Not a skeleton picture, not a skull, not objects: one edge-to-edge organic bone surface suitable for wrapping over modeled skeleton anatomy. Realistic close photographic scanned detail: aged muted ivory, grey beige, tiny pores and vascular pinpricks, subtle lengthwise lamellar grain oriented vertically, fine branching hairline cracks, occasional earth-brown tannin staining and dark sediment pinholes. Subdued believable fossil bone, NEVER bright yellow, never painted uniform. Keep discoloration restrained enough to see pores and fine grain. NO anatomy, NO individual bones, NO joints, NO text, NO borders. Seamlessly repeatable on four edges, orthographic face-on, perfectly flat cross-polarized diffuse illumination without baked lighting, shadows, gloss or specular. Photorealistic production game base color material.",
+    "mode": "built-in image_gen",
+    "runtimePbr": {
+      "BaseColor": "Assets/_Game/Art/Textures/CryptBone_BaseColor.png",
+      "Normal": "Assets/_Game/Art/Textures/CryptBone_Normal.png",
+      "Mask": "Assets/_Game/Art/Textures/CryptBone_Mask.png"
+    }
+  },
+  {
+    "key": "CryptIron",
+    "destination": "ArtSource/Cemetery/Materials/CryptIron_Imagegen.png",
+    "prompt": "Create a single seamless tileable square base-color/albedo PBR game texture, 2048x2048 if possible, of old forged black iron for the worn armor of an ancient crypt guardian. One continuous metal surface, not an armor object. Realistic material scan detail: dark neutral charcoal-grey hammer-work, very subtle broad beaten metal marks, shallow pitting, clusters of dark brown/orange oxidation, tiny scratches in varied directions, dark grime in fissures, occasional worn exposed cool steel. 75 percent charcoal iron, 25 percent restrained reddish-brown corrosion. No bright orange saturation. NO panels, bolts, rivets, seams, symbols, chains, text, composition or border. Uniform orthographic face-on close material view filling every pixel, naturally seamless repeat across all four edges. Neutral flat cross-polarized diffuse lighting, no baked highlights, shadows or directional light. This is ONLY a photorealistic albedo texture for a game PBR shader, not a rendering.",
+    "mode": "built-in image_gen",
+    "runtimePbr": {
+      "BaseColor": "Assets/_Game/Art/Textures/CryptIron_BaseColor.png",
+      "Normal": "Assets/_Game/Art/Textures/CryptIron_Normal.png",
+      "Mask": "Assets/_Game/Art/Textures/CryptIron_Mask.png"
+    }
+  }
+]

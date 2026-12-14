@@ -23,9 +23,9 @@ namespace Game
             upperLength=Vector3.Distance(upper.position,lower.position);lowerLength=Vector3.Distance(lower.position,wrist.position);
             wristOffset=transform.InverseTransformPoint(wrist.position);wristRotation=Quaternion.Inverse(transform.rotation)*wrist.rotation;
             Vector3 knuckles=Vector3.zero;int count=0;string side=wrist.name.EndsWith(".L")?".L":".R";
-            foreach(var bone in GetComponentsInChildren<Transform>())if(bone.name=="lowerarm02"+side)lowerTwist=bone;
+            foreach(var bone in GetComponentsInChildren<Transform>(true))if(bone.name=="lowerarm02"+side)lowerTwist=bone;
             if(lowerTwist)lowerTwistRest=lowerTwist.localRotation;
-            foreach(var bone in GetComponentsInChildren<Transform>())
+            foreach(var bone in GetComponentsInChildren<Transform>(true))
                 if(bone.name.StartsWith("finger")&&bone.name.Contains("-1.")&&!bone.name.StartsWith("finger1-")&&bone.name.EndsWith(side)){knuckles+=bone.position;count++;}
             if(count>0)handForward=transform.InverseTransformDirection(knuckles/count-wrist.position).normalized;
             elbowPole=new Vector3(bodyAnchor.x*1.3f,-.60f,.21f);
@@ -43,28 +43,34 @@ namespace Game
             upper.position=shoulder;line=target-shoulder;
             float distance=Mathf.Clamp(line.magnitude,.02f,reach);Vector3 direction=line.normalized;
             float along=(upperLength*upperLength-lowerLength*lowerLength+distance*distance)/(2*distance);
-            // Choose the elbow on its reach circle behind the palm. A fixed low
-            // screen-space elbow makes an overhand wrist fold back on itself.
-            Vector3 bodyPole=Vector3.ProjectOnPlane(eyes.transform.TransformPoint(elbowPole)-shoulder,direction).normalized;
-            Vector3 pole=Vector3.ProjectOnPlane(-transform.TransformDirection(handForward),direction);
-            if(pole.sqrMagnitude<.001f)pole=bodyPole;
-            else pole=Vector3.Slerp(bodyPole,pole.normalized,.7f);
-            pole.Normalize();
-            Vector3 elbow=shoulder+direction*along+pole*Mathf.Sqrt(Mathf.Max(0,upperLength*upperLength-along*along));
+            // The elbow has one free degree of freedom on its reach circle.
+            // Choose the point nearest the hand axis with a downward bias.
+            Vector3 palm=transform.TransformDirection(handForward).normalized;
+            Vector3 down=eyes.transform.TransformDirection(new Vector3(Mathf.Sign(bodyAnchor.x)*.35f,-1,-.2f));
+            Vector3 pole=Vector3.ProjectOnPlane(down*.42f-palm,direction);
+            if(pole.sqrMagnitude<.0001f)pole=Vector3.ProjectOnPlane(eyes.transform.right,direction);
+            Vector3 elbow=shoulder+direction*along+pole.normalized*Mathf.Sqrt(Mathf.Max(0,upperLength*upperLength-along*along));
+            // Let the concealed shoulder follow the action before the wrist
+            // buckles. Keep the palm locked and both bone lengths invariant.
+            Vector3 axis=Vector3.RotateTowards(palm,(target-elbow).normalized,32*Mathf.Deg2Rad,0);
+            elbow=target-axis*lowerLength;
+            shoulder=elbow+(shoulder-elbow).normalized*upperLength;
+            upper.position=shoulder;
             upper.rotation=Quaternion.FromToRotation(lower.position-shoulder,elbow-shoulder)*upper.rotation;
             lower.rotation=Quaternion.FromToRotation(wrist.position-lower.position,target-lower.position)*lower.rotation;
             Quaternion gripRotation=transform.rotation*wristRotation;
-            Vector3 forearm=(target-lower.position).normalized;
-            Vector3 reference=Mathf.Abs(Vector3.Dot(gripRotation*Vector3.forward,forearm))<.8f?Vector3.forward:Vector3.right;
-            Vector3 from=Vector3.ProjectOnPlane(wrist.rotation*reference,forearm),to=Vector3.ProjectOnPlane(gripRotation*reference,forearm);
-            if(from.sqrMagnitude>.001f&&to.sqrMagnitude>.001f)
-            {
-                // Spread pronation along both native forearm bones instead of
-                // winding the entire change into the small wrist skin weights.
-                float roll=Vector3.SignedAngle(from,to,forearm);
-                lower.rotation=Quaternion.AngleAxis(roll*(lowerTwist?.5f:1),forearm)*lower.rotation;
-                if(lowerTwist)lowerTwist.rotation=Quaternion.AngleAxis(roll*.5f,(target-lowerTwist.position).normalized)*lowerTwist.rotation;
-            }
+            AlignWrist(lower,lowerTwist,wrist,target,gripRotation);
+        }
+        public static void AlignWrist(Transform lower,Transform twist,Transform wrist,Vector3 target,Quaternion gripRotation)
+        {
+            // Swing-twist decomposition avoids switching reference axes during
+            // a turn. Rotate about the whole forearm line, then its distal half.
+            Vector3 axis=(target-lower.position).normalized;
+            Quaternion delta=gripRotation*Quaternion.Inverse(wrist.rotation);
+            float sin=Vector3.Dot(axis,new Vector3(delta.x,delta.y,delta.z));
+            float roll=Mathf.DeltaAngle(0,2*Mathf.Atan2(sin,delta.w)*Mathf.Rad2Deg);
+            lower.rotation=Quaternion.AngleAxis(roll*(twist?.45f:1),axis)*lower.rotation;
+            if(twist)twist.rotation=Quaternion.AngleAxis(roll*.55f,(target-twist.position).normalized)*twist.rotation;
             wrist.rotation=gripRotation;
         }
         void LateUpdate(){Pose();}

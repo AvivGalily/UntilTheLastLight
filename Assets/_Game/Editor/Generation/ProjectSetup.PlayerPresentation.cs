@@ -69,10 +69,13 @@ namespace Game.Editor
         }
         static void ConfigurePlayerShadowLights(GameSession game)
         {
+            var tags=new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/TagManager.asset")[0]);var names=tags.FindProperty("m_RenderingLayers");
+            if(names.arraySize<3)names.arraySize=3;names.GetArrayElementAtIndex(2).stringValue="Crypt skeletons";tags.ApplyModifiedPropertiesWithoutUndo();
             foreach(var light in UnityEngine.Object.FindObjectsByType<Light>(FindObjectsInactive.Include,FindObjectsSortMode.None))
             {
                 var data=light.GetUniversalAdditionalLightData();data.customShadowLayers=true;
-                data.shadowRenderingLayers=light==game.flashlightVisual?PlayerPresence.WorldShadowLayer:PlayerPresence.WorldShadowLayer|PlayerPresence.BodyShadowLayer;
+                data.renderingLayers|=SkeletonPresentation.RenderingLayer;
+                data.shadowRenderingLayers=light==game.flashlightVisual?PlayerPresence.WorldShadowLayer:PlayerPresence.WorldShadowLayer|PlayerPresence.BodyShadowLayer|SkeletonPresentation.RenderingLayer;
                 if(light.type==LightType.Directional){light.shadowBias=.008f;light.shadowNormalBias=.01f;}
             }
             foreach(var r in game.player.hand.GetComponentsInChildren<Renderer>(true)){r.shadowCastingMode=ShadowCastingMode.Off;r.receiveShadows=false;}

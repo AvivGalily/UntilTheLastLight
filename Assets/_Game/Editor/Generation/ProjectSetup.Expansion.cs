@@ -110,7 +110,7 @@ namespace Game.Editor
             foreach(var r in fixture.GetComponentsInChildren<Renderer>()){var materials=r.sharedMaterials;for(int i=0;i<materials.Length;i++)if(materials[i]==amber)materials[i]=weak;r.sharedMaterials=materials;}
             CabinSign("sign_research",root,new Vector3(0,3.15f,7.23f),3.4f);
         }
-        static AudioClip Clip(string id)=>AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Game/Audio/"+id+".wav")??AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Game/Audio/"+id+".ogg");
+        static AudioClip Clip(string id)=>AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Game/Audio/"+id+".wav")??AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Game/Audio/"+id+".ogg")??AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Game/Audio/"+id+".mp3");
         static ForestAmbience CreateForestAmbience()
         {
             var root=new GameObject("Night wildlife",typeof(ForestAmbience));var ambience=root.GetComponent<ForestAmbience>();

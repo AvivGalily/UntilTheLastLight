@@ -157,7 +157,7 @@ namespace Game.Tests
                     foreach(var arm in hands.driver.arms)
                     {
                         Assert.That(arm.upperLength,Is.InRange(.18f,.4f));Assert.That(arm.lowerLength,Is.InRange(.18f,.4f));
-                        Assert.That(Vector3.Distance(arm.wrist.position,arm.grip.TransformPoint(arm.wristOffset)),Is.LessThan(.065f),"Wrist leaves the rim");
+                        Assert.That(Vector3.Distance(arm.wrist.position,arm.grip.TransformPoint(arm.wristOffset)),Is.LessThan(.01f),"Wrist leaves the rim");
                     }
                 }
             }
@@ -185,11 +185,11 @@ namespace Game.Tests
                         var radial=new Vector3(sign*.211f,.102f,0).normalized;
                         var tangent=new Vector3(sign*.102f,-.211f,0).normalized;
                         Assert.That(Vector3.Dot(row,tangent),Is.GreaterThan(.98f),"Finger row faces the wrong side of the wheel");
-                        Assert.That(Vector3.Dot(forward,radial),Is.GreaterThan(.98f),"Palm is rolled backwards");
-                        Assert.That(origin.z,Is.InRange(-.036f,-.019f),"Palm does not rest behind the rim");
+                        Assert.That(Vector3.Dot(forward,radial*.49f+Vector3.forward*.872f),Is.GreaterThan(.98f),"Palm is rolled backwards");
+                        Assert.That(origin.z,Is.InRange(-.016f,-.006f),"Palm does not rest behind the rim");
                         var thumb=Local(Bone("finger1-2"));
                         Assert.That(Vector3.Dot(thumb-origin,row),Is.LessThan(-.025f),"Thumb is on the pinky side");
-                        Assert.That(Vector3.Dot(thumb-arm.grip.localPosition,radial),Is.LessThan(-.032f),"Thumb does not oppose the fingers from inside the wheel");
+                        Assert.That(Vector3.Dot(thumb-arm.grip.localPosition,radial),Is.LessThan(-.002f),"Thumb does not oppose the fingers from inside the wheel");
                         // Distal joints curl onto the forward face of the rim.
                         for(int finger=2;finger<=5;finger++)Assert.That(Local(Bone("finger"+finger+"-3")).z-origin.z,Is.GreaterThan(.025f),"Finger curls away from the rim");
                     }

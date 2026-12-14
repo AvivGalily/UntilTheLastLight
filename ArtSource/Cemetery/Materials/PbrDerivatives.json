@@ -1,0 +1,50 @@
+[
+  {
+    "material": "CryptStone",
+    "source": "ArtSource\\Cemetery\\Materials\\CryptStone_Imagegen.png",
+    "size": [
+      1254,
+      1254
+    ],
+    "sourceSha256": "b79db66f51eb56aa83a688e12151d83bc4f58ce34704b0f26b84070a14328873",
+    "outputs": {
+      "Assets\\_Game\\Art\\Textures\\CryptStone_BaseColor.png": "b79db66f51eb56aa83a688e12151d83bc4f58ce34704b0f26b84070a14328873",
+      "Assets\\_Game\\Art\\Textures\\CryptStone_Normal.png": "cb8cf091c6c1dfcd23df1e469516c0a733b55c2e281eb71dfb14da23c254e8d6",
+      "Assets\\_Game\\Art\\Textures\\CryptStone_Mask.png": "74cecb2726893af0c9730321b2bd3d63d254125d9e6c9b1772da196198813184"
+    },
+    "albedoUnmodified": true,
+    "maskChannels": "R metallic / G occlusion / B unused / A smoothness"
+  },
+  {
+    "material": "CryptBone",
+    "source": "ArtSource\\Cemetery\\Materials\\CryptBone_Imagegen.png",
+    "size": [
+      1254,
+      1254
+    ],
+    "sourceSha256": "23abccb78e5c5a9eb68e8411fbc2b43a05c810477a2fea95e62915d9c37bd91d",
+    "outputs": {
+      "Assets\\_Game\\Art\\Textures\\CryptBone_BaseColor.png": "23abccb78e5c5a9eb68e8411fbc2b43a05c810477a2fea95e62915d9c37bd91d",
+      "Assets\\_Game\\Art\\Textures\\CryptBone_Normal.png": "967a199fbe1b8b1ecfd346dc750c8c4e40941796890c254008a4cb0e9d06559a",
+      "Assets\\_Game\\Art\\Textures\\CryptBone_Mask.png": "d7f4fcecf897c45a1d5dce2705b3688eb1312e07c79423e950fbc9a5d7bc5f5b"
+    },
+    "albedoUnmodified": true,
+    "maskChannels": "R metallic / G occlusion / B unused / A smoothness"
+  },
+  {
+    "material": "CryptIron",
+    "source": "ArtSource\\Cemetery\\Materials\\CryptIron_Imagegen.png",
+    "size": [
+      1254,
+      1254
+    ],
+    "sourceSha256": "9d7563fa9b7c3b2bd7813280d85c4b5bcfae41f0fb2e7b739996904b56363127",
+    "outputs": {
+      "Assets\\_Game\\Art\\Textures\\CryptIron_BaseColor.png": "9d7563fa9b7c3b2bd7813280d85c4b5bcfae41f0fb2e7b739996904b56363127",
+      "Assets\\_Game\\Art\\Textures\\CryptIron_Normal.png": "184956e68f3aa69791de6d400ad3832364ba3f25b413ee7b577c35531268d75d",
+      "Assets\\_Game\\Art\\Textures\\CryptIron_Mask.png": "a24bb2e970c6f9897b480af54d01d798776e8a6214f1b77c30a0444546c59218"
+    },
+    "albedoUnmodified": true,
+    "maskChannels": "R metallic / G occlusion / B unused / A smoothness"
+  }
+]

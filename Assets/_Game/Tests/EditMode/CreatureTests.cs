@@ -9,6 +9,21 @@ namespace Game.Tests
     public sealed class CreatureTests
     {
         const string Model="Assets/_Game/Art/Meshes/walker_01.fbx";
+        [TestCase("walker_01")]
+        [TestCase("cinder_head_01")]
+        [TestCase("research_abomination_01")]
+        [TestCase("zombie_wolf_01")]
+        public void CreaturePigmentUsesMetricCoordinatesAndCavityShading(string file)
+        {
+            var prefab=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Game/Art/Meshes/"+file+".fbx");
+            var mesh=prefab.GetComponentInChildren<SkinnedMeshRenderer>(true).sharedMesh;
+            var atlas=new System.Collections.Generic.List<Vector4>();
+            mesh.GetUVs(2,atlas);
+            Assert.AreEqual(mesh.vertexCount,atlas.Count);
+            Assert.That(atlas.Max(v=>v.y),Is.InRange(1f,2.5f));
+            Assert.That(atlas.Min(v=>v.w),Is.InRange(0f,.81f));
+            Assert.That(atlas.Max(v=>v.w),Is.InRange(.89f,1f));
+        }
         [Test] public void OralMaterialsHaveNativeTexturesAndNondegeneratePrimaryUvs()
         {
             var prefab=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Game/Generated/Prefabs/Walker.prefab");var renderer=prefab.GetComponent<MonsterPresentation>().mouth;var mesh=renderer.sharedMesh;

@@ -181,12 +181,15 @@ def grip(trigger=False,side='R',radius=.027,return_pose=False):
     # Axe: vertical shaft, inward palm and a wrist behind the grip.
     # Left flashlight: palm above the cylinder, thumb at the rear switch,
     # wrist on the outside of the left arm rather than folded across the body.
-    if side=='L':destination=Matrix(((0,0,-1),(-1,0,0),(0,-1,0))).transposed().to_4x4()
+    if side=='L':
+        # Roll around the lamp, keeping all four curled fingers on its cylinder.
+        # A diagonal hold lets the forearm enter from below the camera.
+        destination=Matrix.Rotation(math.radians(27),4,'Y')@Matrix(((0,0,-1),(-1,0,0),(0,-1,0))).transposed().to_4x4()
     else:
         # Stock/axe: the thumb saddles the top, palm rests against the outside,
         # and fingers descend around the grip from a slightly raised wrist.
         # This is a real diagonal grip, not an upside-down supporting palm.
-        tilt=math.radians(40 if trigger else 15);c,s=math.cos(tilt),math.sin(tilt)
+        tilt=math.radians(20 if trigger else 15);c,s=math.cos(tilt),math.sin(tilt)
         destination=Matrix(((1,0,0),(0,-c,-s),(0,s,-c))).transposed().to_4x4()
     transform=destination@frame.inverted()@Matrix.Translation(-centre)
     assert transform.to_3x3().determinant()>.999,'Equipment hand must use a proper anatomical rotation'

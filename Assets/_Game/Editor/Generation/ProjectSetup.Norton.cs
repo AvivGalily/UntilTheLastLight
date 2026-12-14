@@ -76,13 +76,15 @@ namespace Game.Editor
             }
             encounter.projectiles=new SpatFireball[10];
             for(int i=0;i<10;i++)
-            {
-                var root=new GameObject("Spat fireball "+i,typeof(SpatFireball));root.transform.SetParent(scene.transform);var p=root.GetComponent<SpatFireball>();encounter.projectiles[i]=p;
-                var orb=Primitive("Incandescent fire core",PrimitiveType.Sphere,Vector3.zero,Vector3.one*.09f,amber,root.transform,false);p.core=orb.GetComponent<Renderer>();
-                p.flame=FireParticles(root.transform,"Fire trail",Vector3.zero,new Color(1,.22f,.02f,.7f),.42f,.12f,.33f,45);
-                p.impact=FireParticles(root.transform,"Fire impact",Vector3.zero,new Color(1,.35f,.035f,.7f),.4f,2,.55f,0);p.voice=root.AddComponent<AudioSource>();p.voice.playOnAwake=false;p.voice.spatialBlend=1;p.voice.minDistance=2;p.voice.maxDistance=25;p.impactClip=Clip("fireball_impact");
-                p.glow=root.AddComponent<Light>();p.glow.type=LightType.Point;p.glow.range=4;p.glow.intensity=2.4f;p.glow.color=new Color(1,.22f,.02f);root.SetActive(false);
-            }
+                encounter.projectiles[i]=CreateSpatFireball(scene.transform,"Spat fireball "+i,amber);
+        }
+        static SpatFireball CreateSpatFireball(Transform parent,string name,Material coreMaterial)
+        {
+            var root=new GameObject(name,typeof(SpatFireball));root.transform.SetParent(parent,false);var p=root.GetComponent<SpatFireball>();
+            var orb=Primitive("Incandescent fire core",PrimitiveType.Sphere,Vector3.zero,Vector3.one*.09f,coreMaterial,root.transform,false);p.core=orb.GetComponent<Renderer>();
+            p.flame=FireParticles(root.transform,"Fire trail",Vector3.zero,new Color(1,.22f,.02f,.7f),.42f,.12f,.33f,45);
+            p.impact=FireParticles(root.transform,"Fire impact",Vector3.zero,new Color(1,.35f,.035f,.7f),.4f,2,.55f,0);p.voice=root.AddComponent<AudioSource>();p.voice.playOnAwake=false;p.voice.spatialBlend=1;p.voice.minDistance=2;p.voice.maxDistance=25;p.impactClip=Clip("fireball_impact");
+            p.glow=root.AddComponent<Light>();p.glow.type=LightType.Point;p.glow.range=4;p.glow.intensity=2.4f;p.glow.color=new Color(1,.22f,.02f);root.SetActive(false);return p;
         }
         static void ConfigureHeadImport()
         {

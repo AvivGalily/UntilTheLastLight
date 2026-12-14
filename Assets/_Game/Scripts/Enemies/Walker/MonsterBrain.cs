@@ -80,9 +80,18 @@ namespace Game
         public void Tick(float dt, GameSession game)
         {
             if(dt<=0)return;
+            var facing=transform.rotation;
             Vector3 before=transform.position;SimulateBrain(dt,game);
             ActualSpeed=Vector3.Distance(before,transform.position)/dt;
             bool scripted=game.forestEncounter&&game.forestEncounter.OwnsMonster;
+            // Follow rapid path changes with the head and shoulders instead of
+            // snapping eight planted limbs to the next corner in one frame.
+            if(!scripted&&ActualSpeed>.001f&&ActualSpeed*dt<1.5f)
+            {
+                Vector3 direction=Vector3.ProjectOnPlane(transform.position-before,Vector3.up);
+                if(direction.sqrMagnitude>.000001f)
+                    transform.rotation=Quaternion.RotateTowards(facing,Quaternion.LookRotation(direction),dt*198);
+            }
             float distance=Vector3.Distance(transform.position,game.player.transform.position);
             SetFogFade(game.mechanicsTest||scripted?0:Mathf.SmoothStep(0,1,Mathf.InverseLerp(24,game.tuning.monster.fogRetreatDistance,distance)));
         }
@@ -148,10 +157,15 @@ namespace Game
             else FlashlightExposure=0;
             resistingFlashlight=!shelterLight&&FlashlightExposure<FlashlightTolerance;
             if(resistingFlashlight)protection=Protection.None;
-            bool pursuing=game.ThreatEnabled&&!game.mechanicsTest&&!safe;
-            if(Relentless||pursuing)Senses.Remember(playerFeet,28);
+            // Breaking sight, lowering the lamp and crouching lets the last
+            // known position expire. Both locks ringing restores the chase.
+            bool hiding=player.Crouching&&!game.Flashlight.Active&&!game.GateOpen;
+            bool pursuing=game.ThreatEnabled&&!game.mechanicsTest&&!safe&&!hiding;
+            if(Relentless||pursuing)Senses.Remember(playerFeet,game.GateOpen?28:tuning.memorySeconds);
             game.Flashlight.ObserveProtection(protection != Protection.None || safe, dt);
-            if(RetreatingToFog&&!safe&&light.PointBlank(transform.position))
+            bool drivenAway=game.encounters&&game.encounters.Reprieve>0;
+            if(drivenAway)RetreatingToFog=true;
+            if(!drivenAway&&RetreatingToFog&&!safe&&light.PointBlank(transform.position))
             {RetreatingToFog=false;escapePath=null;cooldown=0;}
             // Light wins this encounter: continue escaping after leaving the cone,
             // rather than immediately returning to the beam's outer edge.
@@ -210,6 +224,7 @@ namespace Game
                 Planner.Plan(transform.position, Senses.LastKnown, light, tuning, !game.ThreatEnabled,resistingFlashlight);
             }
             float speed = desired == MonsterState.Hunting ? tuning.huntSpeed : desired == MonsterState.Stalking ? tuning.stalkSpeed : tuning.approachSpeed;
+            if(game.GateOpen&&!game.mechanicsTest)speed*=Mathf.Lerp(1.06f,1.19f,Mathf.InverseLerp(190,35,Vector3.Distance(playerFeet,ForestLayout.Gate)));
             Vector3 next = Planner.Next(transform.position, speed * dt);
             if(Move(next, game, false))blockedTime=0;
             else

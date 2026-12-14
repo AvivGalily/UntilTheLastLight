@@ -47,6 +47,7 @@ namespace Game
             if(Elapsed<config.blackout)
             {
                 vehicle.Simulate(dt,Elapsed,steering,config,accelerate);
+                game.Look?.Opening(dt,game);
                 var eyes=game.player.view.transform;
                 float lookGain=game.player.sensitivity*config.headLookMultiplier;
                 gaze.x=Mathf.Clamp(gaze.x+look.x*lookGain,-config.lookYawLimit,config.lookYawLimit);

@@ -6,21 +6,29 @@ namespace Game
         public AudioSource clicks,tension,pulse,wolf,monsterVoice;
         public AudioClip clickClip,pulseClip,howlClip,growlClip,roarClip;
         System.Random rng;
+        bool silenced;
         float nextClick,nextPulse,nextHowl;
         float nextVoice;int knownEncounter;
         public int RoarsPlayed {get;private set;}
         public int GrowlsPlayed {get;private set;}
         public float Threat {get;private set;}
         public void ResetSequence(int seed)
-        {rng=new System.Random(seed);nextClick=.4f;nextPulse=.6f;nextHowl=20+(float)rng.NextDouble()*15;nextVoice=2;knownEncounter=RoarsPlayed=GrowlsPlayed=0;Threat=0;foreach(var s in new[]{clicks,tension,pulse,wolf,monsterVoice})if(s){s.Stop();s.volume=0;}if(tension)tension.Play();}
+        {silenced=false;rng=new System.Random(seed);nextClick=.4f;nextPulse=.6f;nextHowl=20+(float)rng.NextDouble()*15;nextVoice=2;knownEncounter=RoarsPlayed=GrowlsPlayed=0;Threat=0;foreach(var s in new[]{clicks,tension,pulse,wolf,monsterVoice})if(s){s.Stop();s.volume=0;}if(tension)tension.Play();}
         public static float Proximity(float distance,bool safe)=>safe?0:Mathf.SmoothStep(0,1,Mathf.InverseLerp(35,3,distance));
         public void Simulate(float dt,GameSession game)
         {
             if(dt<=0)return;if(rng==null)ResetSequence(game.tuning.seed);
+            if(game.cemetery&&game.cemetery.Underground)
+            {
+                if(!silenced){clicks.Stop();tension.Stop();pulse.Stop();wolf.Stop();if(monsterVoice)monsterVoice.Stop();silenced=true;}
+                Threat=0;return;
+            }
+            silenced=false;
+            if(tension&&!tension.isPlaying)tension.Play();
             var monster=game.monster;
             float target=monster.HasSpawned&&!game.Completed?Proximity(monster.Distance,game.IsSafe):0;
             Threat=Mathf.MoveTowards(Threat,target,dt*.7f);
-            tension.volume=Threat*Threat*.38f;tension.pitch=Mathf.Lerp(.82f,1.12f,Threat);
+            tension.volume=Threat*Threat*(game.Combat.Incoming?.08f:.25f);tension.pitch=Mathf.Lerp(.82f,1.12f,Threat);
             nextClick-=dt;nextPulse-=dt;nextHowl-=dt;
             if(nextClick<=0&&target>.015f&&monster.ActualSpeed>.08f)
             {
@@ -35,7 +43,7 @@ namespace Game
                 float angle=(float)rng.NextDouble()*Mathf.PI*2;
                 wolf.transform.position=game.player.transform.position+new Vector3(Mathf.Sin(angle)*60,8,Mathf.Cos(angle)*60);
                 wolf.volume=.48f;wolf.pitch=.86f+(float)rng.NextDouble()*.23f;wolf.PlayOneShot(howlClip);
-                if(game.visualWarnings)game.Notify(game.Text("wolf_caption"),4);
+                if(game.visualWarnings&&string.IsNullOrEmpty(game.Message))game.Notify(game.Text("wolf_caption"),4);
                 nextHowl=45+(float)rng.NextDouble()*45;
             }
             if(target==0){clicks.volume=0;pulse.volume=0;}

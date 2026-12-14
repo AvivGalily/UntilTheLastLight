@@ -12,6 +12,8 @@ if ($LASTEXITCODE -ne 0) { throw 'Failed to prepare the CC0 cabin sign.' }
 if ($LASTEXITCODE -ne 0) { throw 'Failed to prepare the original crawler mouth texture.' }
 & python (Join-Path $PSScriptRoot 'Assets/prepare_aquatic_dermis.py')
 if ($LASTEXITCODE -ne 0) { throw 'Failed to prepare aquatic dermis PBR maps.' }
+& python (Join-Path $PSScriptRoot 'Assets/prepare_cemetery_surfaces.py')
+if ($LASTEXITCODE -ne 0) { throw 'Failed to prepare cemetery PBR maps.' }
 foreach ($task in @('generate_assets', 'export_assets')) {
     $scriptPath = Join-Path $PSScriptRoot ("Blender\$task.py")
     $arguments = @('--background', '--disable-autoexec', '--python-exit-code', '1', '--python', ('"' + $scriptPath + '"'), '--', '--project', ('"' + $projectRoot + '"'))
@@ -37,5 +39,9 @@ if ($LASTEXITCODE -ne 0) { throw 'Failed to prepare research poster and specimen
 if ($LASTEXITCODE -ne 0) { throw 'Failed to prepare laboratory PBR maps and equipment markings.' }
 & python (Join-Path $PSScriptRoot 'Audio/generate_research_audio.py')
 if ($LASTEXITCODE -ne 0) { throw 'Failed to prepare research release audio.' }
+& python (Join-Path $PSScriptRoot 'Audio/generate_crypt_audio.py')
+if ($LASTEXITCODE -ne 0) { throw 'Failed to prepare original crypt audio.' }
+& python (Join-Path $PSScriptRoot 'Localization/update_cemetery_strings.py')
+if ($LASTEXITCODE -ne 0) { throw 'Failed to synchronize cemetery and two-key gate text.' }
 & python (Join-Path $PSScriptRoot 'Assets/download_forest_assets.py')
 if ($LASTEXITCODE -ne 0) { throw 'Failed to restore the photographed PBR surfaces.' }

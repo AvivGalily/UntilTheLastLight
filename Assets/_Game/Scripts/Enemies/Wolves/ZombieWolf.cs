@@ -21,6 +21,7 @@ namespace Game
         public int Barks{get;private set;}
         public static float BarkGain(float distance)=>Mathf.Lerp(.08f,.95f,Mathf.SmoothStep(0,1,Mathf.InverseLerp(25,2,distance)));
         public static float BarkInterval(float distance)=>Mathf.Lerp(2.4f,.85f,Mathf.InverseLerp(25,2,distance));
+        public bool Preparing=>Alive&&windup>=0&&!biteCommitted;
         public float BiteProgress=>windup<0?-1:Mathf.Clamp01(windup/bite.length);
         public Vector3 MouthPosition=>mouthBone?mouthBone.position:transform.position+Vector3.up*.75f;
         Transform mouthBone;
@@ -34,6 +35,8 @@ namespace Game
         float planning,cooldown=3,windup=-1,stagger,clock,deathTime,growlTimer,actualSpeed,alertDelay,unseen,howlCooldown;
         bool engaged,biteCommitted;
         float nextBark;
+        PredatorMotion motion;
+        Vector3? gaze;
         PlayableGraph graph;
         AnimationMixerPlayable mixer;
         AnimationClipPlayable[] poses;
@@ -56,7 +59,7 @@ namespace Game
         }
         public void Hit()
         {
-            if(!Alive)return;Health--;stagger=.65f;windup=-1;cooldown=1.4f;
+            if(!Alive)return;motion?.Impact();Health--;stagger=.65f;windup=-1;cooldown=1.4f;
             if(barkVoice)barkVoice.Stop();
             if(blood)blood.amount=1;
             if(!Alive){deathTime=0;hitCollider.enabled=false;voice.Stop();voice.PlayOneShot(deathClip,.75f);}
@@ -70,8 +73,9 @@ namespace Game
             alertDelay=Mathf.Max(0,alertDelay-dt);howlCooldown=Mathf.Max(0,howlCooldown-dt);
             Vector3 feet=game.player.transform.position,chest=feet+Vector3.up*1.2f;
             float distance=Vector3.Distance(transform.position,feet);
-            bool sees=distance<25&&game.Protection.Clear(transform.position+Vector3.up*.8f,chest);
+            bool sees=distance<(!engaged&&game.player.Crouching&&!game.Flashlight.Active?7:25)&&game.Protection.Clear(transform.position+Vector3.up*.8f,chest);
             bool safe=game.IsSafe||game.Completed;
+            gaze=sees&&!safe?chest:(Vector3?)null;
             actualSpeed=0;
             unseen=sees&&!safe?0:unseen+dt;if(unseen>8)engaged=false;
             if(stagger<=0&&!safe&&sees)
@@ -104,7 +108,11 @@ namespace Game
                 if(windup>=.6f&&!biteCommitted)
                 {
                     biteCommitted=true;voice.PlayOneShot(biteClip,.7f);
-                    if(!safe&&distance<1.8f&&game.Protection.Clear(transform.position+Vector3.up*.7f,chest)&&game.ReceiveAttack(false,this))Bites++;
+                    if(!safe&&game.Protection.Clear(transform.position+Vector3.up*.7f,chest))
+                    {
+                        if(game.Combat.Avoid(game,this,distance,1.8f))stagger=.9f;
+                        else if(distance<1.8f&&game.ReceiveAttack(false,this))Bites++;
+                    }
                     cooldown=2.8f;
                 }
                 if(windup>=bite.length)windup=-1;
@@ -139,11 +147,16 @@ namespace Game
         void Pose(float dt)
         {
             EnsureGraph();if(!graph.IsValid())return;
+            if(motion==null)motion=new PredatorMotion(transform,animator,PredatorMotion.Species.Wolf);
+            if(dt==0)gaze=null;
+            motion.Advance(dt,actualSpeed,1.46f,gaze);
             int state=!Alive?3:windup>=0?2:actualSpeed>.05f?1:0;
             float sum=0;for(int i=0;i<4;i++){float weight=dt<=0?(i==state?1:0):Mathf.MoveTowards(mixer.GetInputWeight(i),i==state?1:0,dt*9);mixer.SetInputWeight(i,weight);sum+=weight;}
             if(sum>0)for(int i=0;i<4;i++)mixer.SetInputWeight(i,mixer.GetInputWeight(i)/sum);
-            poses[0].SetTime(Mathf.Repeat(clock,idle.length));poses[1].SetTime(Mathf.Repeat(clock*1.65f,run.length));
+            poses[0].SetTime(Mathf.Repeat(clock,idle.length));poses[1].SetTime(motion.Phase*run.length);
             poses[2].SetTime(Mathf.Max(0,windup));poses[3].SetTime(Mathf.Min(deathTime,death.length));graph.Evaluate(0);
+            if(Alive)motion.Pose(dt,actualSpeed,mixer.GetInputWeight(1),mixer.GetInputWeight(0),
+                mixer.GetInputWeight(2)*Mathf.Sin(Mathf.Clamp01(windup/.52f)*Mathf.PI),Mathf.Clamp01(alertDelay*2)*Mathf.Clamp01((1.5f-alertDelay)*4));
         }
         public void PoseFatal(float seconds,Vector3 position,Vector3 camera)
         {

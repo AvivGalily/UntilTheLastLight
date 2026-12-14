@@ -26,7 +26,7 @@ namespace Game
         }
         public static readonly Vector3[] Bodies = {new Vector3(-68,0,-78),new Vector3(52,0,-21),new Vector3(-41,0,44),new Vector3(5,0,92)};
         public static readonly string[] BodyNotes = {"note_cartographer","note_clicks","note_research","note_last_watch"};
-        public static readonly string[] Documents = {"note_guard_rules","note_route","note_storehouse","note_cartographer","note_clicks","note_research","note_last_watch","note_norton"};
+        public static readonly string[] Documents = {"note_guard_rules","note_route","note_storehouse","note_cartographer","note_clicks","note_research","note_last_watch","note_norton","note_crypt"};
         public static readonly Vector3[] Patrol = {new Vector3(-75,0,-78),new Vector3(-38,0,-55),new Vector3(15,0,-38),new Vector3(55,0,-26),Store+Vector3.forward*8,new Vector3(83,0,25),Lantern+Vector3.forward*9,new Vector3(0,0,75),Research+Vector3.forward*10,new Vector3(-58,0,9)};
         public static readonly Vector3[][] Paths = {
             new[]{Cabin+new Vector3(0,0,6),new Vector3(-75,0,-78),new Vector3(-38,0,-55),new Vector3(15,0,-38),new Vector3(55,0,-26),Store+new Vector3(0,0,6)},
@@ -35,6 +35,7 @@ namespace Game
             new[]{new Vector3(15,0,-38),new Vector3(-5,0,-5),Research+new Vector3(0,0,9)}};
         public static bool Clearing(Vector3 p)
         {
+            if(CemeteryLayout.InCemetery(p,2))return true;
             if(Vector3.Distance(p,Wreck)<7)return true;
             if(Vector3.Distance(p,EncounterTree)<9)return true;
             if(Vector3.Distance(p,Cabin)<11||Vector3.Distance(p,Store)<11||Vector3.Distance(p,Lantern)<7||Vector3.Distance(p,Gate)<12)return true;

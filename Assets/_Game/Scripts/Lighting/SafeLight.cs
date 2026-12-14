@@ -9,10 +9,12 @@ namespace Game
         public Light lamp;
         public bool powered = true;
         public Renderer[] fixtures;
+        internal System.Action<bool> FixtureChanged;
         public bool Contains(Vector3 p) => powered && new Bounds(Vector3.zero, boxSize).Contains(transform.InverseTransformPoint(p));
         public void SetPowered(bool value)
         {
             powered = value;
+            FixtureChanged?.Invoke(value);
             if (lamp) { lamp.enabled = value; var glass=lamp.GetComponent<Renderer>();if(glass)glass.enabled=value; }
             if(fixtures==null)return;
             var properties=new MaterialPropertyBlock();

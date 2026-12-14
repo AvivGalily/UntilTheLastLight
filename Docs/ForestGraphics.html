@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>היער לאור הירח · Until the Last Light</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0a1116;color:#e2edf2;font:16px/1.55 "Segoe UI",Arial,sans-serif}
+main{width:min(1100px,94vw);margin:auto;padding:34px 0 48px}
+header,nav,footer{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header,footer{justify-content:space-between}
+small{color:#cbb28d;letter-spacing:.2em;font-size:12px}
+h1,h2,p,figure{margin:0}
+h1{font-size:clamp(26px,4.2vw,44px);font-weight:600;line-height:1.25}
+h2{font-size:21px;margin:32px 0 14px}
+p,footer{color:#afc3d0;font-size:15px}
+nav{margin:20px 0 14px;gap:7px}
+button{background:#16232c;color:inherit;border:1px solid #304351;padding:6px 15px;border-radius:30px;cursor:pointer;font:inherit}
+button[aria-pressed=true]{background:#d9c19e;border-color:#d9c19e;color:#141d21}
+button:hover,a:hover{color:#fff;border-color:#ead6b8}
+a{color:#d9c19e;text-underline-offset:4px}
+#compare{direction:ltr;position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:8px;--split:37%;background:#111c21;user-select:none}
+#compare img,#slider{position:absolute;inset:0;width:100%;height:100%;margin:0}
+#before{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+#divider{position:absolute;left:var(--split);top:0;height:100%;width:2px;background:#e0cead;transform:translateX(-50%)}
+#divider::after{content:"↔";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#ecdabb;color:#10232a;border-radius:50%;height:40px;width:40px;text-align:center;font:24px/40px Arial}
+#compare span{position:absolute;bottom:12px;padding:3px 12px;background:#071219d9;color:#f5ead8;border-radius:4px;font-size:14px}
+#slider{cursor:ew-resize;opacity:0;direction:ltr}
+#compare:focus-within{outline:2px solid #f1cd93;outline-offset:4px}
+footer{margin-top:10px}
+#gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(238px,100%),1fr));gap:16px}
+#gallery img{display:block;width:100%;border-radius:6px;aspect-ratio:16/9;margin-bottom:5px}
+#gallery a{text-decoration:none;color:#bacecf;font-size:14px}
+</style>
+<main>
+<header>
+<div><small dir="ltr">UNTIL THE LAST LIGHT</small><h1>היער לאור הירח</h1></div>
+<p>גררו את הקו או השתמשו במקשי החצים כדי להשוות בין הגרסאות.</p>
+</header>
+<nav aria-label="בחירת סצנה"></nav>
+<figure>
+<div id="compare">
+<img id="after" src="Screenshots/156-moon-axe.png" alt="הגרסה המעודכנת" draggable="false">
+<img id="before" src="Screenshots/147-forest-axe.png" alt="הגרסה הקודמת" draggable="false">
+<span style="left:12px">לפני</span><span style="right:12px">אחרי</span>
+<div id="divider"></div>
+<input id="slider" type="range" min="0" max="100" value="37" aria-label="אחוז התמונה שמציג את הגרסה הקודמת">
+</div>
+<footer><p id="caption" aria-live="polite"></p><a id="full" href="Screenshots/156-moon-axe.png">לצילום החדש בגודל מלא</a></footer>
+</figure>
+<h2>עוד צילומים מתוך Unity</h2>
+<div id="gallery"></div>
+</main>
+<script>
+const scenes=[
+ ['השביל','147-forest-axe','156-moon-axe','אור הירח משתקף בשלוליות לאורך השביל. שורשים וענפים נמוכים מקיפים את הקרחת.'],
+ ['תא הנהג','146-forest-steering','159-moon-steering','מבט בזמן פנייה על הידיים, השרוולים ולוח המחוונים המואר.'],
+ ['ההולך','149-forest-walker','164-moon-walker','האור החם של הפנס חושף את פני ההולך על רקע היער הכחלחל.'],
+ ['הזאב','150-forest-wolf','166-moon-wolf','קרן הפנס עוברת על הפרווה ועל העור החשוף של הזאב.'],
+ ['ראש האפר','151-forest-cinder','165-moon-cinder','אור בזווית נמוכה מדגיש את קווי המתאר של הפנים והרגליים.'],
+ ['אם הקן','North-Before-183','North-Detail-183','הבוס מגיח מהאדמה. אפשר לראות את הלוחות סביב העיניים, השיניים הנוספות והבליטות על מפרקי הרגליים.'],
+ ['הנשק','North-Before-95','North-Watch-95','רגע האיסוף מהארגז. הקצוות השחוקים מחזירים אור והחריצים נשארים כהים.'],
+ ['מקרוב','North-Before-danger','North-Detail-danger','הבוס מתקרב כשהפנס כבה. בצילום רואים את מרקם השריון באור הירח.']
+];
+const extras=[
+ ['157-moon-road','הדרך אל היער'],['158-moon-steering','מאחורי ההגה'],['160-moon-north','מבט צפונה'],['167-moon-sky','הירח בין העננים'],
+ ['161-moon-cabin','אור בבקתה'],['162-moon-trail','מפגש על השביל'],['163-moon-graveyard','שער בית הקברות'],['168-moon-settings','בחירת מצב גרפיקה'],
+ ['North-Watch-summon','שלד בזירה'],['North-Watch-stones','עיגולי האזהרה'],['North-Watch-debris','מטח אבנים'],['North-Watch-pyre','הצורה התלת־ראשית'],
+ ['North-Watch-intruder','שלד בתוך האור'],['North-Watch-route','חציית מרכז הזירה'],['North-Watch-across','הפנס בצד הנגדי']
+];
+const el=id=>document.getElementById(id),src=name=>'Screenshots/'+name+'.png';
+const slider=el('slider');
+slider.oninput=()=>el('compare').style.setProperty('--split',slider.value+'%');
+for(const [name,oldShot,newShot,details] of scenes){
+ const b=document.createElement('button');
+ b.textContent=name;
+ if(newShot==='North-Detail-183')b.id='watch';
+ b.onclick=()=>{
+  for(const other of document.querySelectorAll('nav button'))other.setAttribute('aria-pressed',other===b);
+  el('before').src=src(oldShot);
+  el('after').src=el('full').href=src(newShot);
+  el('caption').textContent=details;
+ };
+ document.querySelector('nav').append(b);
+}
+(location.hash==='#watch'?el('watch'):document.querySelector('nav button')).click();
+for(const [file,name] of extras){
+ const a=document.createElement('a'),img=new Image();
+ img.src=a.href=src(file);
+ img.alt='';
+ a.append(img,name);
+ el('gallery').append(a);
+}
+</script>
+</html>

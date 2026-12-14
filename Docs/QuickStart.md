@@ -1,3 +1,25 @@
+## [מעגל האורות · סרטון הקרב האחרון](TheLastWatch.mp4)
+
+אחרי פתיחת שני המנעולים עברו בשער הצפוני. בזירה לחצו על E ליד פנס ועברו לפנס אחר אחרי חמש שניות. [מדריך הזירה, התמונות וסיכום הקרב](ForestEscape.md).
+
+## [מפגשים ביער · הדגמת תנועה והשוואה של ששת סוגי האויבים](CreatureMotion.html)
+
+[סרטון התנועה המלא](Creatures/Motion.mp4) נמשך 18 שניות. בעמוד ההשוואה אפשר לבחור אויב, לעבור בין חזית וצד ולצפות בתנועה בחצי מהירות. התקריבים צולמו לפני ואחרי השינוי עם אותה מצלמה ב־Unity.
+
+## [היער לאור הירח · השוואה אינטראקטיבית של הגרפיקה](ForestGraphics.html)
+
+בתפריט **הגדרות** לחצו על **גרפיקה** כדי להחליף בין איכות גבוהה לביצועים. איכות גבוהה היא ברירת המחדל. מצב ביצועים מצייר את הסביבה ב־75% מרוחב המסך ומגובהו ושומר על חדות התפריטים. גרסת Windows זוכרת את הבחירה בהפעלה הבאה.
+
+במסך ההשוואה בחרו סצנה וגררו את הקו, או השתמשו בחצים במקלדת. כל הצילומים נלקחו ב־Unity. ההשוואה זמינה גם ללא חיבור לרשת.
+
+## [הבריחה מהיער · מדריך מעודכן ותמונות](ForestEscape.md)
+
+אספו את שני המפתחות בתחנת המחקר ובקריפטה, התקינו את הנתיך וסובבו את שני המנעולים בבקתה. רווח להתחמקות, J ליומן ולרמזים ו־E להפעלה.
+
+**Forest escape · December 2026** — Use E at the red tank panel and the central grave slab in either order. Collect both keys, restore the cabin circuit with the east storehouse fuse, turn both cabin locks and cross the north gate. Follow the cyan marker to the next powered lantern and press E there. Cross the blue ring in the middle when it appears to unlock the opposite post. The gold circle shields you for five seconds. Even in the light, enemies keep closing in. Each form of the final boss starts at 30 HP. The first transforms at 5 HP. Space dodges and J opens the journal. [Controls, captures and test commands](ForestEscape.md).
+
+### Earlier revisions
+
 **2026-10-15 overhand equipment revision:** The left hand closes over the flashlight; the right hand grips the axe/upper shotgun stock with an opposed thumb and closed fingers. The elbow plane and distributed forearm twist keep the wrist continuous during swings, look-down, recoil and reload. Updated gameplay captures: 88-96; grip inspection: 104-108. Focused reproduction: Unity `-Task EquipmentGrips`, then `-Task PlayerSmoke`.
 
 **2026-10-15 research revision:** The station now has a four-view Walker anatomy poster, broken laboratory glass, microscope/sample instruments and a blue cylindrical life-support tank containing a suspended reptilian humanoid. Hold the beam on the Walker continuously for 4?7 seconds; it keeps approaching at 3.5m/s. Staying closer than 1.5m for three seconds is fatal even while walking. Entering within 5m of the burning car starts its head encounter after ten active seconds, regardless of the letter. Menus pause these timers. See the current research section in NortonEncounter.md; older release notes below describe historical behavior.
@@ -35,7 +57,7 @@ In **0.8.1**, all three buildings have modeled wooden entrance plaques with yell
 Open `Builds/Windows/UntilTheLastLight.exe` and choose **התחלת המסע / Begin the journey**. Hebrew is the default; change language on the title screen or in Settings. The choice is remembered.
 Keep the executable alongside `UntilTheLastLight_Data`, `UnityPlayer.dll` and the other build files.
 
-This is the **0.12.0** M2 forest slice. Restore the ranger cabin's circuit with the fuse from the east storehouse, then use the north gate. The four-cabin campaign and revolver finale are still pending.
+In the earlier **0.12.0** M2 forest slice the route was shorter. Restore the ranger cabin's circuit with the fuse from the east storehouse, then use the north gate. The four-cabin campaign and revolver finale are still pending.
 
 The playable area is now **280×280m**, compared with 120×120m previously. Search the surveyor's body beside the first bend north of the starting cabin with **E** to acquire the map. **M** opens it only after discovery. The four trail bodies and the new wreck casualty carry documents that remain available in **J**. The sketch marks the existing forest landmarks, protective lantern and exit, with no live position marker.
 

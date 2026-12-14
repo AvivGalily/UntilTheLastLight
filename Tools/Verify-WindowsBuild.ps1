@@ -1,6 +1,6 @@
 param()
 $ErrorActionPreference='Stop'
-$expectedVersion='0.14.2'
+$expectedVersion='0.16.1'
 $taskRoot=Split-Path -Parent $PSScriptRoot
 $exe=Join-Path $taskRoot 'Builds/Windows/UntilTheLastLight.exe'
 $log=Join-Path $taskRoot 'Logs/WindowsLaunch.log'
@@ -33,6 +33,11 @@ if(-not $pursuit.passed){throw 'Aquatic pursuit integration did not pass.'}
 $pursuitLog=Get-Content -LiteralPath (Join-Path $taskRoot 'Logs/AquaticPursuitSmoke.log') -Raw
 if(-not $pursuitLog.Contains('R09 WEIGHTED STRIDE:') -or -not $pursuitLog.Contains('RESEARCH ENCOUNTER PASS:')){throw 'Weighted aquatic stride or neck-key encounter verification is missing.'}
 if(-not (Get-Content -LiteralPath (Join-Path $taskRoot 'Logs/IntroSmoke.log') -Raw).Contains('FOREST INTRO SMOKE PASS')){throw 'Opening/cabin transition evidence is missing.'}
+$cemetery=Get-Content -LiteralPath (Join-Path $taskRoot 'Logs/CemeteryVerification.json') -Raw | ConvertFrom-Json
+$darkness=Get-Content -LiteralPath (Join-Path $taskRoot 'Logs/CryptDarknessVerification.json') -Raw | ConvertFrom-Json
+if(-not $cemetery.passed -or -not $darkness.passed){throw 'Cemetery integration or actual flashlight-only rendering did not pass.'}
 $record=[ordered]@{build=$result.version;bytes=[long]$size;processId=$nativePlayer.Id;exitCode=$nativePlayer.ExitCode;graphics=('Direct3D 11 / '+$gpu);startupErrors=0;editTestsPassed=[int]$edit.'test-run'.passed;playTestsPassed=[int]$play.'test-run'.passed;unitTestsNote=('Both suites passed on the '+$expectedVersion+' assets/code; focused pursuit, weighted stride and complete research encounter also passed.');aquaticPursuit='passed';aquaticStrideMesh='passed';aquaticPursuitCheckedAt=$pursuit.checkedAt;runtimeSmoke='passed';nortonSmoke='passed';standaloneDisplay='passed';displayMeasurements=$result.measurements;batchMode=$false;checkedAt=(Get-Date).ToString('o')}
+$record.unitTestsNote='Both suites passed; cemetery stairs, emergence, pursuit, shell cache, torchlit arena, dodgeable two-hit sword, battle music lifecycle, summoning guardian and two-key gate also passed.'
+$record['cemetery']='passed';$record['cemeteryCheckedAt']=$cemetery.checkedAt;$record['cryptDarkness']='passed'
 $record | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $receipt -Encoding UTF8
 Write-Output ('Windows '+$result.version+' native startup/display passed; '+$size+' build bytes; '+$record.editTestsPassed+' EditMode and '+$record.playTestsPassed+' PlayMode tests.')

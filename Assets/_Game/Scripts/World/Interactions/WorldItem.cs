@@ -1,7 +1,7 @@
 using UnityEngine;
 namespace Game
 {
-    public enum ItemKind { Note, Batteries, Fuse, PowerPanel, EmergencyCharger, ExitGate, Corpse, MapCorpse, Axe, Shotgun, Shells, ResearchRelease, ResearchCarcass, GateLock }
+    public enum ItemKind { Note, Batteries, Fuse, PowerPanel, EmergencyCharger, ExitGate, Corpse, MapCorpse, Axe, Shotgun, Shells, ResearchRelease, ResearchCarcass, GateLock, GraveSlab, CryptKey, CryptLock }
     public sealed class WorldItem : MonoBehaviour
     {
         public string persistentId;
@@ -14,6 +14,9 @@ namespace Game
         {
             switch (kind)
             {
+                case ItemKind.GraveSlab:return game.Text(game.cemetery&&game.cemetery.Activated?"grave_opened":"move_grave");
+                case ItemKind.CryptKey:return game.Text(game.Inventory.HasCryptKey?"crypt_key_taken":"take_crypt_key");
+                case ItemKind.CryptLock:return game.Text(game.CryptUnlocked?"crypt_lock_unlocked":!game.PowerOn?"lock_needs_power":game.Inventory.HasCryptKey?"turn_crypt_key":"crypt_key_missing");
                 case ItemKind.Batteries: return game.Text("take_batteries",remaining);
                 case ItemKind.Fuse: return game.Text("take_fuse");
                 case ItemKind.Axe:return game.Text("take_axe");
@@ -34,8 +37,11 @@ namespace Game
         {
             switch (kind)
             {
+                case ItemKind.GraveSlab:if(game.State.Running&&game.cemetery)game.cemetery.OpenGrave(game);break;
+                case ItemKind.CryptKey:game.cemetery?.TakeKey(game);break;
+                case ItemKind.CryptLock:if(!game.TryUnlockCryptLock())game.Notify(Prompt(game));break;
                 case ItemKind.Note: game.ReadNote(noteId); break;
-                case ItemKind.ResearchRelease:game.researchSpecimen?.Release(game);break;
+                case ItemKind.ResearchRelease:if(game.State.Running&&game.researchSpecimen)game.researchSpecimen.Release(game);break;
                 case ItemKind.ResearchCarcass:game.researchSpecimen?.TakeKey(game);break;
                 case ItemKind.GateLock:if(!game.TryUnlockGate())game.Notify(Prompt(game));break;
                 case ItemKind.Shotgun:
@@ -53,7 +59,7 @@ namespace Game
                     if (remaining == 0) gameObject.SetActive(false); break;
                 case ItemKind.Fuse:
                     game.Inventory.HasFuse = true; remaining = 0; gameObject.SetActive(false);
-                    game.Notify(game.Text("fuse_acquired"),6);break;
+                    game.Notify(game.Text("fuse_acquired"),6);game.SaveCheckpoint("checkpoint_fuse");break;
                 case ItemKind.PowerPanel:
                     if (!game.PowerOn && game.Inventory.HasFuse)
                     {
@@ -62,7 +68,7 @@ namespace Game
                     }
                     else game.Notify(Prompt(game)); break;
                 case ItemKind.ExitGate:
-                    if (game.GateOpen) { game.Completed = true; game.SaveCheckpoint("Prototype completed"); game.State.Set(ScreenMode.Complete); }
+                    if (game.GateOpen) game.Finale?.Begin();
                     else game.Notify(Prompt(game));break;
             }
         }

@@ -9,8 +9,20 @@ namespace Game
         float remaining,unseen,hiddenRemaining;
         public float TimeUntilReturn=>Hidden?hiddenRemaining:remaining;
         public bool Hidden {get;private set;}
+        public bool LanternUsed {get;private set;}
+        public float Reprieve {get;private set;}
+        public bool ReleaseLantern(GameSession game)
+        {
+            if(!game.State.Running||!game.GateOpen||LanternUsed||!game.IsSafe||
+                Vector3.Distance(game.player.transform.position,ForestLayout.Lantern)>4||
+                game.forestEncounter&&game.forestEncounter.OwnsMonster)return false;
+            LanternUsed=true;Reprieve=19;
+            if(!game.Flashlight.Faulted)game.Flashlight.Restore(100,true);
+            game.Sound?.Lantern(ForestLayout.Lantern);
+            game.Notify(game.Text("lantern_pulse"),5);return true;
+        }
         public int Vanishes {get;private set;}
-        public void ResetSequence(int seed){rng=new System.Random(seed+7501);remaining=34;unseen=hiddenRemaining=0;Hidden=false;Vanishes=0;}
+        public void ResetSequence(int seed){rng=new System.Random(seed+7501);remaining=34;unseen=hiddenRemaining=Reprieve=0;LanternUsed=false;Hidden=false;Vanishes=0;}
         public static bool Visible(Camera view,Vector3 feet,LightProtectionService light)
         {
             Vector3 chest=feet+Vector3.up*1.1f;Vector3 p=view.WorldToViewportPoint(chest);
@@ -23,6 +35,8 @@ namespace Game
             // The scripted ambush can explicitly restore the same hidden creature.
             if(Hidden&&monster.HasSpawned){Hidden=false;remaining=NextInterval(game);unseen=0;}
             if(game.forestEncounter&&game.forestEncounter.OwnsMonster)return;
+            Reprieve=Mathf.Max(0,Reprieve-dt);
+            if(Reprieve>0&&(Hidden||!monster.HasSpawned))return;
             if(Hidden)
             {
                 hiddenRemaining=Mathf.Max(0,hiddenRemaining-dt);
@@ -47,7 +61,7 @@ namespace Game
                 if(distance>=game.tuning.monster.fogRetreatDistance&&concealed)Hide(game);
                 return;
             }
-            if(remaining>0||unseen<3||Vector3.Distance(monster.transform.position,game.player.transform.position)<game.tuning.monster.vanishMinDistance)return;
+            if(game.GateOpen||remaining>0||unseen<3||Vector3.Distance(monster.transform.position,game.player.transform.position)<game.tuning.monster.vanishMinDistance)return;
             Hide(game);
         }
         public static bool FogConceals(float distance)

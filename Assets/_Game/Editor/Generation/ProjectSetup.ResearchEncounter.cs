@@ -134,7 +134,7 @@ namespace Game.Editor
             game.items=UnityEngine.Object.FindObjectsByType<WorldItem>(FindObjectsInactive.Include,FindObjectsSortMode.None).OrderBy(i=>i.persistentId).ToArray();
             Physics.SyncTransforms();var navigation=UnityEngine.Object.FindFirstObjectByType<NavMeshSurface>();var previous=navigation.navMeshData;navigation.BuildNavMesh();
             EditorUtility.CopySerialized(navigation.navMeshData,previous);navigation.RemoveData();navigation.navMeshData=previous;navigation.AddData();EditorUtility.SetDirty(previous);
-            ConfigurePlayerShadowLights(game);PlayerSettings.bundleVersion="0.14.2";
+            ConfigurePlayerShadowLights(game);PlayerSettings.bundleVersion="0.16.1";
             EditorSceneManager.SaveScene(game.gameObject.scene);AssetDatabase.SaveAssets();ProjectValidator.ValidateAll();
             Debug.Log("RESEARCH ENCOUNTER INSTALLED: 28 textured archive jars, rigged R-09, five-second drain/siren, opening hatches, release control, searchable carcass and cabin gate key lock.");
         }

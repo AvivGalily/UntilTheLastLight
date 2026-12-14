@@ -10,15 +10,15 @@
     },
     {
       "id": "intro",
-      "value": "Keep the light on it for 4-7 continuous seconds. It keeps coming until then.\nIf it reaches you, RUN.\n\nFollow the ranger’s trail. Keep a way back.\nListen before you look."
+      "value": "Two keys hang from two necks. One still breathes under glass. The other has been buried for a century.\n\nFind the fuse in the east storehouse. Take both keys back to the ranger cabin and open the north gate.\n\nWhen the clicking stops, keep moving."
     },
     {
       "id": "demo_footer",
-      "value": "FOREST DEMO · Headphones recommended · Reading pauses the forest"
+      "value": "BLACKPINE   /   Headphones recommended   ·   Reading pauses the forest"
     },
     {
       "id": "controls",
-      "value": "WASD move · Shift run · Ctrl crouch · E interact · F light · Right click boost · R/B battery · T reload shotgun · 1 axe / 2 shotgun · Left click attack · Tab pack · J notes · M map · Esc pause · F11 fullscreen\nMouse wheel: switch weapon · TAB: weapon selection in pack"
+      "value": "WASD move   ·   Shift run   ·   Ctrl crouch   ·   Space dodge   ·   E interact   ·   F light   ·   Right click boost   ·   R / B battery   ·   T reload\n1 / 2 or wheel change weapon   ·   Left click attack   ·   Tab pack   ·   J notes   ·   M map   ·   Esc back   ·   F11 fullscreen"
     },
     {
       "id": "begin",
@@ -190,15 +190,15 @@
     },
     {
       "id": "complete_title",
-      "value": "A PATH\nTHROUGH THE DARK"
+      "value": "OUT OF BLACKPINE"
     },
     {
       "id": "complete_eyebrow",
-      "value": "FIELD TRIAL COMPLETE"
+      "value": "NORTH GATE     /     FINAL RECORD"
     },
     {
       "id": "complete_body",
-      "value": "The service circuit is alive.\nFor tonight, the gate opens.\n\nActive time: {0}\nDocuments found: {1} / 7\n\nThe full journey is still in development."
+      "value": "The gate shuts behind you. A light comes on in the rear-view mirror.\n\nSomebody is driving your truck back into the forest.\n\nBoth keys recovered   ·   Time in the forest   {0}\nRecords found   {1} / 9"
     },
     {
       "id": "again",
@@ -210,15 +210,15 @@
     },
     {
       "id": "objective_gate",
-      "value": "Follow the lamps to the north gate."
+      "value": "Cross the north gate. Follow the lights."
     },
     {
       "id": "objective_return",
-      "value": "Return the fuse to the ranger cabin."
+      "value": "Install the fuse in the ranger cabin."
     },
     {
       "id": "objective_fuse",
-      "value": "Find the fuse in the east storehouse."
+      "value": "Look for the fuse in the east storehouse."
     },
     {
       "id": "resources",
@@ -350,7 +350,7 @@
     },
     {
       "id": "power_restored",
-      "value": "Circuit powered. The cabin gate key lock is separate."
+      "value": "Circuit powered. Both cabin key locks must also be released."
     },
     {
       "id": "install_fuse",
@@ -370,7 +370,7 @@
     },
     {
       "id": "leave",
-      "value": "[E] Leave through the north gate"
+      "value": "[E] Cross the north gate"
     },
     {
       "id": "gate_no_power",
@@ -402,11 +402,11 @@
     },
     {
       "id": "fuse_acquired",
-      "value": "Service fuse acquired. Return to the cabin circuit."
+      "value": "Fuse secured. Collect the keys along the way or restore power at the cabin now."
     },
     {
       "id": "circuit_alive",
-      "value": "Power restored. Recover the research key and turn the lock beside this panel."
+      "value": "Power restored. Both keys turn here, beside the panel."
     },
     {
       "id": "restore_first",
@@ -430,7 +430,7 @@
     },
     {
       "id": "hint_gate",
-      "value": "The northern gate has power. Follow the lamps and use its switch."
+      "value": "Go through the north gate. Find a lantern in the clearing. Each one buys five seconds, then switch to another."
     },
     {
       "id": "sign_cabin",
@@ -450,7 +450,7 @@
     },
     {
       "id": "note_guard_rules",
-      "value": "Keep your distance. Hold the beam on the Walker for 4-7 uninterrupted seconds. It continues approaching until the light drives it away. Losing the beam resets the exposure. Inside 1.5 metres, run: the beam cannot repel it.\n\nIf it stays closer than 1.5 metres for 3 continuous seconds, you die, even while walking. It moves faster than a walk but slower than a sprint.\n\nDry clicks are its footsteps. The surveyor left an axe beside the first body; two strikes kill a diseased wolf.\n\nMarked amber shelters are safe. The research station’s bulbs and blue containment light are not."
+      "value": "Find the surveyor at the first bend north of the cabin. Take the map and axe. The fuse is east, the keys are at the research station and below the cemetery. Turn both locks in the cabin.\n\nThe Walker keeps coming. Hold the beam on it for 4–7 seconds as you back away. Up close, run. To slip away before the gate bell, break sight, crouch and switch off the light.\n\nSpace dodges in your movement direction, or back when standing still. Time it with a bite or a swing. Your next axe blow against that attacker briefly deals double damage."
     },
     {
       "id": "note_guard_rules_title",
@@ -458,7 +458,7 @@
     },
     {
       "id": "note_route",
-      "value": "The pale trail runs east to the storehouse. The fuse lies on its desk.\n\nThe longer return passes the old amber lantern. The abandoned research station has three rooms off a corridor, but its weak bulb is not shelter.\n\nThe surveyor took a map of every landmark. Last seen by the first bend north of this cabin.\n\nPaths remain stable even when the trees seem to move."
+      "value": "I marked two places on the map. One key is on the creature in the station tank. The warden below the central grave carries the other.\n\nI left the fuse on the desk in the east storehouse. Bring everything back to the cabin panel."
     },
     {
       "id": "note_route_title",
@@ -466,7 +466,7 @@
     },
     {
       "id": "note_storehouse",
-      "value": "It waited at the edge for an hour. The pale torso rose above eight jointed legs. No eyes. No nose. A mouth where a face should be.\n\nThe clicking stopped when I aimed the beam. When I looked down to replace the cell, it started on my left.\n\nKeep a fresh battery for the way home. Recover only in a marked shelter."
+      "value": "The old lantern has a reserve cell. The gate circuit feeds it only when BOTH keys have turned. Push the charger once and the whole wood rings. That drove the eight-legged one off for a little while.\n\nI should have used that time to run."
     },
     {
       "id": "note_storehouse_title",
@@ -490,7 +490,7 @@
     },
     {
       "id": "note_research",
-      "value": "STATION 03 / R-09\n\nThe archive holds eyes, embryos and animal heads in preservative. R-09 remains in the blue tank. The gate key hangs from the chain around its neck. Do not reach for it while the specimen is alive.\n\nThe red release control starts a five-second siren and drain. The doors then open. It does not fear the hand light. Four firearm hits or axe strikes stop it. Two strikes from it within five seconds are fatal. After death, recover the flashing key from the neck chain.\n\nRestore the fuse circuit, then turn the recovered key in the separate lock beside the starting cabin panel. The weak station bulbs offer no shelter."
+      "value": "STATION 03   /   NIGHT SHIFT\n\nThe red button starts the drain. The alarm lasts five seconds. The first thing I saw above the water was a key on a chain. Then I saw what it was tied to."
     },
     {
       "id": "note_research_title",
@@ -510,7 +510,7 @@
     },
     {
       "id": "axe_acquired",
-      "value": "Field axe acquired. Left mouse: swing. Two hits kill an undead wolf. Keep the Walker at a distance."
+      "value": "Left click to swing. Dodge with Space as a bite lands, then counter for double damage."
     },
     {
       "id": "axe_control",
@@ -737,12 +737,20 @@
       "value": "Opening subtitles: {0}"
     },
     {
+      "id": "graphics_quality",
+      "value": "Graphics · High quality"
+    },
+    {
+      "id": "graphics_fast",
+      "value": "Graphics · Performance"
+    },
+    {
       "id": "intro_flash",
       "value": "Opening flash: {0}"
     },
     {
       "id": "release_specimen",
-      "value": "E — release R-09"
+      "value": "E   ·   Drain the tank and release the creature"
     },
     {
       "id": "release_activated",
@@ -766,11 +774,11 @@
     },
     {
       "id": "gate_key_acquired",
-      "value": "Gate key recovered. Return to the cabin and turn the lock beside the fuse panel."
+      "value": "Research key secured. It fits lock I in the ranger cabin."
     },
     {
       "id": "gate_locked",
-      "value": "The gate has power, but the cabin key lock is still engaged."
+      "value": "The powered gate is secured by two key locks in the cabin."
     },
     {
       "id": "gate_unlocked",
@@ -790,7 +798,7 @@
     },
     {
       "id": "gate_lock_opened",
-      "value": "Lock turned. The powered north gate is opening."
+      "value": "The bell has given you away. Run north, or use the charger at the old lantern to drive the Walker back."
     },
     {
       "id": "aquatic_hit",
@@ -802,11 +810,11 @@
     },
     {
       "id": "objective_research_key",
-      "value": "Recover the gate key from the creature's neck chain."
+      "value": "Recover the key in the research station."
     },
     {
       "id": "objective_gate_unlock",
-      "value": "Turn the gate key beside the cabin fuse panel."
+      "value": "Turn both key locks beside the cabin fuse panel."
     },
     {
       "id": "inventory_gate_key",
@@ -814,11 +822,11 @@
     },
     {
       "id": "hint_research_key",
-      "value": "The gate key hangs from the specimen's neck chain. Release it with the red control. Four shotgun hits or axe strikes kill it; two of its strikes within five seconds kill you. Once it dies, collect the flashing key."
+      "value": "Press E at the red panel by the blue tank. Back away during the alarm. Once the creature falls, take the key from its chain."
     },
     {
       "id": "hint_gate_unlock",
-      "value": "The key lock is beside the fuse panel in the starting cabin. With power restored, turn the key there, then follow the lamps to the gate."
+      "value": "Install the fuse and turn both separate locks in the starting cabin: the research key and the ossuary key. Then follow the restored lights to the north gate."
     },
     {
       "id": "checkpoint_release",
@@ -835,6 +843,258 @@
     {
       "id": "checkpoint_gate_unlocked",
       "value": "Cabin gate lock released"
+    },
+    {
+      "id": "move_grave",
+      "value": "E   ·   Slide the slab and open the stairs"
+    },
+    {
+      "id": "grave_opening",
+      "value": "The ledger is moving. Stairs descend beneath the grave."
+    },
+    {
+      "id": "grave_opened",
+      "value": "The burial vault has been opened"
+    },
+    {
+      "id": "take_crypt_key",
+      "value": "E — take the ossuary key from the neck chain"
+    },
+    {
+      "id": "crypt_key_taken",
+      "value": "Ossuary key recovered"
+    },
+    {
+      "id": "crypt_key_acquired",
+      "value": "Ossuary key secured. It fits lock II in the ranger cabin."
+    },
+    {
+      "id": "crypt_key_missing",
+      "value": "Second key missing. Search beneath the cemetery central grave."
+    },
+    {
+      "id": "turn_crypt_key",
+      "value": "E — turn the ossuary key in lock II"
+    },
+    {
+      "id": "crypt_lock_unlocked",
+      "value": "Ossuary lock II released"
+    },
+    {
+      "id": "first_lock_opened",
+      "value": "One lock released. The other key lock must also be turned."
+    },
+    {
+      "id": "crypt_boss_awake",
+      "value": "The armoured warden is summoning the buried. Break its bones."
+    },
+    {
+      "id": "crypt_boss_down",
+      "value": "The warden has fallen. Its summoned dead collapse. Recover the key from its neck."
+    },
+    {
+      "id": "objective_crypt_key",
+      "value": "Open the central grave and find the warden's key."
+    },
+    {
+      "id": "inventory_crypt_key",
+      "value": "Ossuary key II: {0}"
+    },
+    {
+      "id": "hint_crypt_key",
+      "value": "Press E at the low central grave. Take the stairs and follow the torches. When the warden falls, take the key from its chain."
+    },
+    {
+      "id": "checkpoint_crypt_open",
+      "value": "Central grave opened"
+    },
+    {
+      "id": "checkpoint_crypt_boss",
+      "value": "Ossuary warden defeated"
+    },
+    {
+      "id": "checkpoint_crypt_key",
+      "value": "Ossuary key recovered"
+    },
+    {
+      "id": "checkpoint_crypt_lock",
+      "value": "Second cabin gate lock released"
+    },
+    {
+      "id": "note_crypt_title",
+      "value": "THE WARD FAMILY VAULT"
+    },
+    {
+      "id": "note_crypt",
+      "value": "BLACKPINE BURIAL GROUND / 1849\n\nThe central ledger slides sideways. Beneath it are stairs and old burial passages, with several junctions and blind branches. Bring the hand light, spare batteries and a weapon. No lamp burns below.\n\nOrdinary skeletons break after two axe blows or a single shotgun hit. The armoured warden in the far hall calls more bones from the floor. Eight axe blows or firearm hits bring it down. Its fall also breaks the remaining skeletons. The second gate key hangs around its neck.\n\nThe north gate needs the fuse circuit and TWO keys. Turn the research key and the ossuary key in their separate locks beside the starting cabin panel."
+    },
+    {
+      "id": "map_cemetery",
+      "value": "OLD CEMETERY"
+    },
+    {
+      "id": "crypt_death",
+      "value": "The buried dead claimed you."
+    },
+    {
+      "id": "key_count",
+      "value": "KEYS  {0} / 2     ·     FUSE  {1}"
+    },
+    {
+      "id": "checkpoint_fuse",
+      "value": "East storehouse fuse"
+    },
+    {
+      "id": "objective_choose_key",
+      "value": "Choose a trail to the research station or the cemetery."
+    },
+    {
+      "id": "objective_climb",
+      "value": "Climb back up the stairs to the forest."
+    },
+    {
+      "id": "objective_warden",
+      "value": "Find the warden beyond the torchlit passage."
+    },
+    {
+      "id": "objective_loot",
+      "value": "Take the glinting key from the neck chain with E."
+    },
+    {
+      "id": "objective_specimen",
+      "value": "Survive R-09 and take its key."
+    },
+    {
+      "id": "hint_both",
+      "value": "Take the keys in either order. Press E at the red tank control to release the creature or at the central grave to open the stairway."
+    },
+    {
+      "id": "dodge_tell",
+      "value": "Attack {0}    ·    SPACE to dodge"
+    },
+    {
+      "id": "fire_tell",
+      "value": "Fire {0}    ·    Move sideways"
+    },
+    {
+      "id": "counter_now",
+      "value": "Opening    ·    Strike back now"
+    },
+    {
+      "id": "lantern_trigger",
+      "value": "E   ·   Overload the lantern and refill the light (once)"
+    },
+    {
+      "id": "lantern_pulse",
+      "value": "The Walker is retreating. Run for the north gate."
+    },
+    {
+      "id": "reprieve",
+      "value": "Walker retreat   ·   {0} s"
+    },
+    {
+      "id": "watch_checkpoint",
+      "value": "The last watch"
+    },
+    {
+      "id": "watch_north",
+      "value": "NORTH GATE    /    BLACKPINE"
+    },
+    {
+      "id": "watch_found",
+      "value": "A ranger left an M16 here."
+    },
+    {
+      "id": "watch_wake",
+      "value": "The ground is moving. Get to the lights."
+    },
+    {
+      "id": "watch_split",
+      "value": "Three heads. Health restored. Heal twice as fast in the light."
+    },
+    {
+      "id": "watch_fall",
+      "value": "The forest falls silent."
+    },
+    {
+      "id": "watch_skip",
+      "value": "E    Skip"
+    },
+    {
+      "id": "watch_first",
+      "value": "THE BROOD MOTHER      /      {0} of {1}"
+    },
+    {
+      "id": "watch_molt",
+      "value": "THE MOLTING    /    {0}"
+    },
+    {
+      "id": "watch_second",
+      "value": "THE THREE MAWS      /      {0} of {1}"
+    },
+    {
+      "id": "watch_gear",
+      "value": "M16    /    READY"
+    },
+    {
+      "id": "watch_cool",
+      "value": "M16    /    COOLING"
+    },
+    {
+      "id": "watch_safe",
+      "value": "IN THE LIGHT      /      {0:0.0} s"
+    },
+    {
+      "id": "watch_exposed",
+      "value": "Outside the circle      /      {0:0.0} s"
+    },
+    {
+      "id": "watch_dark",
+      "value": "No power    /    Light the marked post"
+    },
+    {
+      "id": "watch_shoot",
+      "value": "Hold left click to fire. The light shields you."
+    },
+    {
+      "id": "watch_light",
+      "value": "E    Light lantern {0} for five seconds"
+    },
+    {
+      "id": "watch_used",
+      "value": "Wrong post. Lantern {2}   /   {0}   /   {1} m"
+    },
+    {
+      "id": "watch_center",
+      "value": "Cross the blue circle   /   {0}   /   {1} m"
+    },
+    {
+      "id": "watch_next",
+      "value": "Lantern {2}   /   {0}   /   {1} m"
+    },
+    {
+      "id": "watch_charge",
+      "value": "Move now!   Space to dodge"
+    },
+    {
+      "id": "watch_stones",
+      "value": "Falling rocks!   Leave the red circle"
+    },
+    {
+      "id": "watch_shelter",
+      "value": "Falling rocks!   Stay in the light"
+    },
+    {
+      "id": "watch_flame",
+      "value": "Fire incoming!   Dodge or find light"
+    },
+    {
+      "id": "watch_hide",
+      "value": "Power your shots at the marked lantern."
+    },
+    {
+      "id": "watch_results",
+      "value": "Both keys recovered. The nest is silent.\n\nTotal time     {0}\nFinal battle     {1}\nLanterns lit     {2}\nHatchlings slain     {3}\nSkeletons slain     {9}\nHits     {4} of {5}     /     {6}%\nHits taken     {7}     /     Hearts restored     {10}\nDocuments found     {8}"
     }
   ]
 }

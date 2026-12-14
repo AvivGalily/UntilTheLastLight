@@ -24,6 +24,8 @@ namespace Game
         MaterialPropertyBlock burnBlock;
         public int Health {get;private set;}=2;
         public bool Alive=>Health>0;
+        public bool Preparing=>Alive&&attack==1&&!contact;
+        public bool ChargingFire=>Alive&&attack==2&&!contact;
         public int Bites {get;private set;}
         public int Spits {get;private set;}
         public float DeathTime {get;private set;}
@@ -35,6 +37,8 @@ namespace Game
         int corner,attack; // 0 pursuit, 1 bite, 2 spit
         float clock,planning,cooldown,attackTime,stagger;
         bool contact;
+        PredatorMotion motion;
+        Vector3? gaze;
         PlayableGraph graph;
         AnimationMixerPlayable mixer;
         AnimationClipPlayable[] poses;
@@ -80,7 +84,7 @@ namespace Game
         }
         public void Hit(int amount)
         {
-            if(!Alive||amount<=0)return;Health=Mathf.Max(0,Health-amount);stagger=.48f;attack=0;cooldown=1.2f;
+            if(!Alive||amount<=0)return;motion?.Impact();Health=Mathf.Max(0,Health-amount);stagger=.48f;attack=0;cooldown=1.2f;
             if(blood){blood.amount=1;blood.Refresh();}
             if(throatLight)throatLight.enabled=false;
             if(Alive)voice.PlayOneShot(deathClip,.35f);
@@ -96,6 +100,7 @@ namespace Game
             Vector3 toward=Vector3.ProjectOnPlane(target-transform.position,Vector3.up);float distance=toward.magnitude;
             if(toward.sqrMagnitude>.01f)transform.rotation=Quaternion.RotateTowards(transform.rotation,Quaternion.LookRotation(toward),dt*190);
             bool clear=game.Protection.Clear(AimPoint,chest);
+            gaze=clear&&distance<20?chest:(Vector3?)null;
             voice.volume=Mathf.Lerp(.18f,.65f,Mathf.InverseLerp(22,2,distance));
             if(stagger>0){Pose(dt);return;}
             if(attack==0&&cooldown<=0&&clear)
@@ -107,7 +112,7 @@ namespace Game
             {
                 attackTime+=dt;
                 if(attack==1&&attackTime>=.52f&&!contact)
-                {contact=true;if(distance<1.85f&&clear&&game.ReceiveHeadAttack(false,this))Bites++;}
+                {contact=true;if(clear&&game.Combat.Avoid(game,this,distance,1.85f))stagger=.9f;else if(distance<1.85f&&clear&&game.ReceiveHeadAttack(false,this))Bites++;}
                 if(attack==2&&attackTime>=.8f&&!contact)
                 {contact=true;if(clear&&game.norton.LaunchFireball(MouthPosition+transform.forward*.30f,chest,this))Spits++;}
                 if(attackTime>=(attack==1?1.2f:1.6f)){cooldown=attack==1?2.1f:4.5f;attack=0;}
@@ -149,12 +154,17 @@ namespace Game
         void Pose(float dt)
         {
             Graph();if(!graph.IsValid())return;
+            if(motion==null)motion=new PredatorMotion(transform,animator,PredatorMotion.Species.Cinder);
+            if(dt==0)gaze=null;
+            motion.Advance(dt,Speed,1.22f,gaze);
             int state=!Alive?4:attack==1?2:attack==2?3:Speed>.03f?1:0;
             float sum=0;
             for(int i=0;i<5;i++){float w=dt<=0?(i==state?1:0):Mathf.MoveTowards(mixer.GetInputWeight(i),i==state?1:0,dt*12);mixer.SetInputWeight(i,w);sum+=w;}
             if(sum>0)for(int i=0;i<5;i++)mixer.SetInputWeight(i,mixer.GetInputWeight(i)/sum);
-            poses[0].SetTime(Mathf.Repeat(clock,idle.length));poses[1].SetTime(Mathf.Repeat(clock*1.35f,run.length));
+            poses[0].SetTime(Mathf.Repeat(clock,idle.length));poses[1].SetTime(motion.Phase*run.length);
             poses[2].SetTime(attackTime);poses[3].SetTime(attackTime);poses[4].SetTime(Mathf.Min(DeathTime,death.length));graph.Evaluate(0);
+            if(Alive)motion.Pose(dt,Speed,mixer.GetInputWeight(1),mixer.GetInputWeight(0),
+                mixer.GetInputWeight(2)*Mathf.Sin(Mathf.Clamp01(attackTime/.52f)*Mathf.PI),0);
         }
         public void PoseFatal(float seconds,Vector3 position,Vector3 camera)
         {

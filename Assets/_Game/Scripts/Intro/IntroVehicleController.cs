@@ -55,7 +55,7 @@ namespace Game
             transform.SetPositionAndRotation(centre+rotation*Vector3.right*Offset+Vector3.up*bounce,rotation);
             hands.Pose(Steering,config.wheelDegrees);
             float flicker=time>=config.blast-.25f&&time<config.blackout?.25f:1;
-            foreach(var light in headlights)light.intensity=4.5f*flicker;
+            foreach(var light in headlights)light.intensity=32f*flicker;
         }
     }
 }

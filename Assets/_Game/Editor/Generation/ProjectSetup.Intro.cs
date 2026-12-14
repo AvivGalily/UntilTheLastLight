@@ -86,26 +86,7 @@ namespace Game.Editor
             drive.hands=vehicle.AddComponent<SteeringWheelHands>();drive.hands.wheel=wheel;
             drive.hands.grips=new Transform[2];drive.hands.arms=new FirstPersonArm[0];
             wheel.localRotation=Quaternion.Euler(18,0,0);
-            var driver=ForestArt.Model("intro_driver_01",new Vector3(-.44f,.07f,.04f),Quaternion.identity,vehicle.transform);
-            driver.name="Seated driver body and anatomical wheel hands";
-            drive.hands.driver=driver.AddComponent<IntroDriverPose>();var driverPose=drive.hands.driver;driverPose.arms=new IntroDriverPose.Arm[2];
-            Transform DriverBone(string name)=>driver.GetComponentsInChildren<Transform>().First(t=>t.name==name);
-            var driverOutfit=new Material(AssetDatabase.LoadAssetAtPath<Material>(Root+"/Materials/IntroOutfit0.mat"));driverOutfit.name="Driver field jacket";driverOutfit.color=new Color(.64f,.78f,.68f);
-            string driverMaterial=Root+"/Materials/Intro driver clothing.mat";var previousDriver=AssetDatabase.LoadAssetAtPath<Material>(driverMaterial);
-            if(previousDriver){EditorUtility.CopySerialized(driverOutfit,previousDriver);UnityEngine.Object.DestroyImmediate(driverOutfit);driverOutfit=previousDriver;}else AssetDatabase.CreateAsset(driverOutfit,driverMaterial);
-            foreach(var renderer in driver.GetComponentsInChildren<SkinnedMeshRenderer>())
-            {
-                renderer.updateWhenOffscreen=true;renderer.receiveShadows=true;
-                var mats=renderer.sharedMaterials;for(int n=0;n<mats.Length;n++)if(mats[n].name=="IntroOutfit0")mats[n]=driverOutfit;renderer.sharedMaterials=mats;
-            }
-            for(int n=0;n<2;n++)
-            {
-                float sign=n==0?-1:1;
-                var grip=IntroNode(n==0?"Left rim grip":"Right rim grip",wheel,new Vector3(sign*.211f,.102f,0));drive.hands.grips[n]=grip;
-                string side=driver.transform.InverseTransformPoint(DriverBone("wrist.L").position).x*sign>0?"L":"R";
-                driverPose.arms[n]=new IntroDriverPose.Arm{upper=DriverBone("upperarm01."+side),lower=DriverBone("lowerarm01."+side),wrist=DriverBone("wrist."+side),grip=grip,pole=new Vector3(sign*.28f,.76f,.18f)};
-            }
-            driverPose.Bind();driverPose.Pose();
+            InstallDriver(drive,vehicle.transform);
             drive.headlights=new Light[2];
             for(int n=0;n<2;n++)
             {
@@ -231,6 +212,30 @@ namespace Game.Editor
             intro.dialogue.subtitle=Label(panel,"Speaker and line",28);
             intro.controls=Label(Panel("Steering hint",new Vector2(.16f,.24f),new Vector2(.84f,.29f)),"Steering controls",23);
             intro.skip=Label(Panel("Hold to skip",new Vector2(.30f,.015f),new Vector2(.70f,.06f)),"Skip hint",19);
+        }
+        static void InstallDriver(IntroVehicleController drive,Transform vehicle)
+        {
+            var wheel=drive.hands.wheel;
+            var driver=ForestArt.Model("intro_driver_01",new Vector3(-.44f,.07f,.04f),Quaternion.identity,vehicle);
+            driver.name="Seated driver body and anatomical wheel hands";
+            drive.hands.driver=driver.AddComponent<IntroDriverPose>();var driverPose=drive.hands.driver;driverPose.arms=new IntroDriverPose.Arm[2];
+            Transform DriverBone(string name)=>driver.GetComponentsInChildren<Transform>().First(t=>t.name==name);
+            var driverOutfit=new Material(AssetDatabase.LoadAssetAtPath<Material>(Root+"/Materials/IntroOutfit0.mat"));driverOutfit.name="Driver field jacket";driverOutfit.color=new Color(.64f,.78f,.68f);
+            string driverMaterial=Root+"/Materials/Intro driver clothing.mat";var previousDriver=AssetDatabase.LoadAssetAtPath<Material>(driverMaterial);
+            if(previousDriver){EditorUtility.CopySerialized(driverOutfit,previousDriver);UnityEngine.Object.DestroyImmediate(driverOutfit);driverOutfit=previousDriver;}else AssetDatabase.CreateAsset(driverOutfit,driverMaterial);
+            foreach(var renderer in driver.GetComponentsInChildren<SkinnedMeshRenderer>())
+            {
+                renderer.updateWhenOffscreen=true;renderer.receiveShadows=true;
+                var mats=renderer.sharedMaterials;for(int n=0;n<mats.Length;n++)if(mats[n].name=="IntroOutfit0")mats[n]=driverOutfit;renderer.sharedMaterials=mats;
+            }
+            for(int n=0;n<2;n++)
+            {
+                float sign=n==0?-1:1;
+                var grip=drive.hands.grips[n]?drive.hands.grips[n]:IntroNode(n==0?"Left rim grip":"Right rim grip",wheel,new Vector3(sign*.211f,.102f,0));drive.hands.grips[n]=grip;
+                string side=driver.transform.InverseTransformPoint(DriverBone("wrist.L").position).x*sign>0?"L":"R";
+                driverPose.arms[n]=new IntroDriverPose.Arm{upper=DriverBone("upperarm01."+side),lower=DriverBone("lowerarm01."+side),wrist=DriverBone("wrist."+side),grip=grip,pole=new Vector3(sign*.28f,.76f,.18f)};
+            }
+            driverPose.Bind();driverPose.Pose();
         }
     }
 }

@@ -5,7 +5,7 @@ using UnityEngine;
 using UnityEngine.UI;
 namespace Game
 {
-    public sealed class GameHud:MonoBehaviour
+    public sealed partial class GameHud:MonoBehaviour
     {
         public TMP_FontAsset font;
         public GameObject overlay,hudRoot,mapRoot;
@@ -21,8 +21,28 @@ namespace Game
         string document;
         bool hint;
         readonly Color cream=new Color(.89f,.87f,.79f),gold=new Color(.76f,.59f,.32f);
-        public void Bind(GameSession value){game=value;Invalidate();}
+        public void Bind(GameSession value)
+        {
+            game=value;Invalidate();
+            // The menu is serialized in both scenes. Extend it without rebuilding
+            // either scene or replacing any of its existing references.
+            if(buttons==null||buttons.Length!=11)return;
+            Array.Resize(ref buttons,12);Array.Resize(ref buttonLabels,12);
+            var button=Instantiate(buttons[7],overlay.transform,false);
+            button.name="Graphics quality";
+            buttons[11]=button;buttonLabels[11]=button.GetComponentInChildren<TMP_Text>(true);
+            for(int i=0;i<12;i++)
+            {
+                int row=i==11?10:i==10?11:i;
+                Place(buttons[i].gameObject,new Vector2(1230,-348-row*54),new Vector2(530,50));
+            }
+        }
         public void Invalidate(){previous=(ScreenMode)(-1);}
+        Image Stripe(string label,Transform parent,float x,float y,float width,float height,Color color)
+        {
+            var go=Node(label,parent);Place(go,new Vector2(x,-y),new Vector2(width,height));
+            var image=go.AddComponent<Image>();image.color=color;image.raycastTarget=false;return image;
+        }
         public void Construct()
         {
             GetComponent<Canvas>().renderMode=RenderMode.ScreenSpaceOverlay;
@@ -61,10 +81,18 @@ namespace Game
             for(int i=0;i<4;i++)Mark(ForestLayout.Bodies[i],"map_body"+(i+1),offsets[i],new Color(.70f,.69f,.60f),labels,keys);
             labels.Add(Text("Map legend",mapRoot.transform,new Vector2(28,-549),new Vector2(955,52),18,gold));keys.Add("map_legend");
             mapLabels=labels.ToArray();mapKeys=keys.ToArray();mapRoot.SetActive(false);
+            EnsureCemeteryMarker();
             var gore=Node("Blood on the lens",transform);Stretch(gore);blood=gore.AddComponent<Image>();blood.raycastTarget=false;
             blood.material=UnityEngine.Resources.Load<Material>("BloodScreen");blood.color=Color.clear;
         }
         static Vector2 MapPoint(Vector3 p)=>new Vector2(70+(p.x+115)*3.55f,52+(125-p.z)*1.78f);
+        public void EnsureCemeteryMarker()
+        {
+            if(!mapRoot||mapKeys==null||Array.IndexOf(mapKeys,"map_cemetery")>=0)return;
+            var labels=new List<TMP_Text>(mapLabels);var keys=new List<string>(mapKeys);
+            Mark(CemeteryLayout.Centre,"map_cemetery",new Vector2(15,4),new Color(.65f,.72f,.68f),labels,keys);
+            mapLabels=labels.ToArray();mapKeys=keys.ToArray();
+        }
         void Mark(Vector3 p,string key,Vector2 offset,Color color,List<TMP_Text> labels,List<string> keys)
         {
             var point=MapPoint(p);var mark=Node("Landmark "+key,mapRoot.transform);Place(mark,new Vector2(point.x-5,-point.y+5),new Vector2(10,10));mark.AddComponent<Image>().color=color;
@@ -97,14 +125,29 @@ namespace Game
             bool playing=game.State.Running,dying=game.State.Mode==ScreenMode.Dying||game.State.Mode==ScreenMode.Intro;hudRoot.SetActive(playing);overlay.SetActive(!playing&&!dying);
             if(blood)blood.color=new Color(1,1,1,game.damage?game.damage.Blood:0);
             if(dying)return;
+            if(game.State.Mode!=ScreenMode.Journal)hint=false;
             overlay.GetComponent<Image>().color=new Color(.018f,.03f,.034f,game.State.Mode==ScreenMode.Dead?.73f:.95f);
-            if(playing)
+            bool arena=playing&&game.Finale?.Active==true;
+            if(fightFrame&&!arena)fightFrame.SetActive(false);
+            if(arena)
             {
-                Put(objective,T("reserve")+"\n"+T(game.Objective));
+                CombatMark();ShowWatch(game.Finale);
+            }
+            else if(playing)
+            {
+                CombatMark();
+                Put(objective,T("key_count",(game.Inventory.HasGateKey?1:0)+(game.Inventory.HasCryptKey?1:0),T(game.PowerOn?"installed":game.Inventory.HasFuse?"carried":"not_found"))+"\n"+T(game.Objective));
                 Put(resources,(game.Flashlight.Active||game.Flashlight.SwapRemaining>0?T("resources",game.Flashlight.Charge,game.Inventory.Batteries):T("light_off",game.Inventory.Batteries))+(game.player.Stamina<.99f?"\n"+T("breath",game.player.Stamina*100):"")+(game.Condition.FireRecoveryRemaining>0?"\n"+T("fire_recovery",game.Condition.FireRecoveryRemaining):game.Condition.Wounded?"\n"+T("wounded"):"")+(game.Inventory.AxeEquipped?"\n"+T("axe_control"):"")+(game.Inventory.HasShotgun?"\n"+T(game.Inventory.ShotgunEquipped?"shotgun_hud":"shotgun_stowed",game.Inventory.LoadedShells,game.Inventory.SpareShells)+(game.shotgun.ReloadRemaining>0?"\n"+T("shotgun_reloading",game.shotgun.ReloadRemaining):""):""));
                 Put(prompt,game.Flashlight.SwapRemaining>0?T("swapping",game.Flashlight.SwapRemaining):game.InteractionPrompt+(game.HoldProgress>0?$"\n{game.HoldProgress*100:0}%":""));Put(message,game.Message);Put(warning,"");
                 if(game.visualWarnings&&game.monster.HasSpawned&&game.monster.Distance<8&&!game.IsSafe)
                 {var d=game.player.transform.InverseTransformDirection(game.monster.transform.position-game.player.transform.position);Put(warning,game.monster.Attack.WindingUp?T("attack"):T("click_warning",T(d.z<-.5f?"behind":d.x<-.5f?"left":d.x>.5f?"right":"ahead")));}
+                if(game.visualWarnings&&(!game.monster.HasSpawned||!game.monster.Attack.WindingUp))
+                {
+                    if(game.Combat.Incoming)Put(warning,T(game.Combat.Ranged?"fire_tell":"dodge_tell",T(game.Combat.Direction)));
+                    else if(game.Combat.CounterReady&&game.Inventory.AxeEquipped)Put(warning,T("counter_now"));
+                }
+                if(game.encounters&&game.encounters.Reprieve>0&&!game.Combat.Incoming)
+                    Put(warning,T("reprieve",Mathf.CeilToInt(game.encounters.Reprieve)));
                 vignette.color=new Color(.4f,.025f,.015f,game.Condition.Wounded?.055f:0);
             }
             if(previous==game.State.Mode){if(!playing&&game.State.Mode==ScreenMode.Inventory)Put(body,InventoryText());return;}
@@ -130,7 +173,7 @@ namespace Game
                     for(int i=0;i<5&&i+journalPage*5<found.Count;i++){string id=found[i+journalPage*5];Choice(i,T(id+"_title"),()=>game.ReadNote(id));}
                     if(found.Count>5)Choice(5,T("next_page"),()=>journalPage=journalPage==0?1:0);
                     Choice(6,T("hint"),()=>{hint=true;Invalidate();});Choice(7,T("resume"),Close);
-                    if(hint)Put(body,T(game.GateOpen?"hint_gate":game.PowerOn?game.Inventory.HasGateKey?"hint_gate_unlock":"hint_research_key":game.Inventory.HasFuse?"hint_return":"hint_fuse"));break;
+                    if(hint)Put(body,T(game.JournalHint));break;
                 case ScreenMode.Map:
                     Put(heading,T("map_title"));body.gameObject.SetActive(false);mapRoot.SetActive(true);for(int i=0;i<mapLabels.Length;i++)Put(mapLabels[i],T(mapKeys[i]));Choice(0,T("close_map"),Close);Choice(1,T("journal"),()=>game.State.Set(ScreenMode.Journal));break;
                 case ScreenMode.Settings:
@@ -144,15 +187,39 @@ namespace Game
                     Choice(6,T("language"),game.ToggleLanguage);Choice(7,T("display",T(game.Display.Fullscreen?"fullscreen":"windowed")),game.ToggleFullscreen);
                     Choice(8,T("intro_subtitles",T(game.introSubtitles?"on":"off")),()=>game.introSubtitles=!game.introSubtitles);
                     Choice(9,T("intro_flash",T(game.reducedIntroFlash?"off":"on")),()=>game.reducedIntroFlash=!game.reducedIntroFlash);
+                    Choice(11,T(game.Display.Performance?"graphics_fast":"graphics_quality"),()=>game.Display.SetPerformance(!game.Display.Performance,true));
                     Choice(10,T("back"),game.LeaveSettings);break;
                 case ScreenMode.Dead:Put(heading,T("dead_title"));Put(body,T("dead_body"));Choice(0,T("continue"),game.Continue,game.Save.Exists);Choice(1,T("again"),game.StartNew);Choice(2,T("main"),game.ReturnToTitle);break;
-                case ScreenMode.Complete:Put(heading,T("complete_title"));Put(eyebrow,T("complete_eyebrow"));Put(body,T("complete_body",TimeSpan.FromSeconds(game.ActiveSeconds).ToString(@"mm\:ss"),game.Documents.Count));Choice(0,T("main"),game.ReturnToTitle);Choice(1,T("again"),game.StartNew);break;
+                case ScreenMode.Complete:ShowRecord();break;
+            }
+        }
+        Image[] hitMarks;
+        void CombatMark()
+        {
+            if(hitMarks==null)
+            {
+                hitMarks=new Image[4];
+                for(int i=0;i<4;i++)
+                {
+                    var line=hitMarks[i]=Stripe("Impact",hudRoot.transform,0,0,8,2,Color.clear);
+                    var rect=line.rectTransform;
+                    rect.anchorMin=rect.anchorMax=rect.pivot=Vector2.one*.5f;
+                    rect.localRotation=Quaternion.Euler(0,0,i*90+45);
+                }
+            }
+            float mark=game.visualWarnings?game.Combat.Mark:0;
+            var shade=game.Combat.Finisher?new Color(.95f,.42f,.19f,mark):new Color(.99f,.92f,.74f,mark);
+            foreach(var line in hitMarks)
+            {
+                line.color=shade;
+                line.rectTransform.anchoredPosition=line.transform.localRotation*Vector3.right*(20-mark*6);
             }
         }
         string WeaponName(HeldWeapon weapon)=>T(weapon==HeldWeapon.Axe?"weapon_axe":"weapon_shotgun");
         string WeaponChoice(HeldWeapon weapon)=>T(game.Inventory.OwnsWeapon(weapon)?game.RequestedWeapon==weapon?"weapon_selected":"weapon_equip":"weapon_missing",WeaponName(weapon));
         string InventoryText()=>T("inventory_body",game.Flashlight.Charge,game.Inventory.Batteries,T(game.Inventory.HasFuse?"carried":game.PowerOn?"installed":"not_found"),T(game.HasMap?"carried":"not_found"),game.CheckpointLabel)
             +"\n"+T("inventory_gate_key",T(game.Inventory.HasGateKey?"carried":"not_found"))
+            +(game.cemetery?"\n"+T("inventory_crypt_key",T(game.Inventory.HasCryptKey?"carried":"not_found")):"")
             +"\n\n"+T("weapon_pack",game.Inventory.OwnsWeapon(game.RequestedWeapon)?WeaponName(game.RequestedWeapon):T("not_found"))
             +(game.Inventory.HasShotgun?"\n"+T("shotgun_hud",game.Inventory.LoadedShells,game.Inventory.SpareShells):"");
     }

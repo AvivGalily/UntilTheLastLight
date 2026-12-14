@@ -2,7 +2,7 @@ using UnityEngine;
 namespace Game
 {
     // World body casts a human silhouette; the visible grip is parented to the axe.
-    public sealed class PlayerPresence:MonoBehaviour
+    public sealed partial class PlayerPresence:MonoBehaviour
     {
         public const uint WorldShadowLayer=1,BodyShadowLayer=2;
         public Transform shadowBody,axeGrip,flashlightGrip;

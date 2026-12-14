@@ -17,6 +17,7 @@ namespace Game
         public bool Alive=>Health>0;
         public bool CanBeHit=>Alive&&containment.Phase==ResearchPhase.Hunting;
         public bool DeathSettled=>!Alive&&deathTime>=death.length;
+        public bool Preparing=>CanBeHit&&windup>=0&&!committed;
         public int Strikes {get;private set;}
         public Vector3 AimPoint=>transform.position+Vector3.up*1.2f;
         public float ActualSpeed {get;private set;}
@@ -24,6 +25,8 @@ namespace Game
         bool committed;
         int corner;
         NavMeshPath path;
+        PredatorMotion motion;
+        Vector3? gaze;
         PlayableGraph graph;
         AnimationMixerPlayable mixer;
         AnimationClipPlayable[] poses;
@@ -50,7 +53,12 @@ namespace Game
                 poses[i].SetTime(loop?poseTimes[i]%length:System.Math.Min(poseTimes[i],length));
             }
             if(sum>0)for(int i=0;i<6;i++)mixer.SetInputWeight(i,mixer.GetInputWeight(i)/sum);
+            if(motion==null)motion=new PredatorMotion(transform,animator,PredatorMotion.Species.Amphibian);
             graph.Evaluate(0);
+            if(dt==0)gaze=null;
+            motion.Advance(dt,ActualSpeed,2.3f,gaze);
+            if(state==0||state==2||state==3)
+                motion.Pose(dt,ActualSpeed,mixer.GetInputWeight(2),mixer.GetInputWeight(0),state==3?Mathf.Sin(Mathf.Clamp01(time/.55f)*Mathf.PI):0);
         }
         public void ResetMonster(int health=4,bool dead=false)
         {
@@ -91,7 +99,11 @@ namespace Game
                 if(windup>=.55f&&!committed)
                 {
                     committed=true;voice.PlayOneShot(attackClip,.7f);cooldown=1.7f;
-                    if(!safe&&distance<1.95f&&game.Protection.Clear(AimPoint,feet+Vector3.up*1.2f)&&game.ReceiveAquaticAttack())Strikes++;
+                    if(!safe&&game.Protection.Clear(AimPoint,feet+Vector3.up*1.2f))
+                    {
+                        if(game.Combat.Avoid(game,this,distance,1.95f))stagger=.44f;
+                        else if(distance<1.95f&&game.ReceiveAquaticAttack())Strikes++;
+                    }
                 }
                 if(windup>=attack.length)windup=-1;
             }
@@ -100,6 +112,7 @@ namespace Game
                 speed=Mathf.MoveTowards(speed,0,dt*12);
                 if(!safe&&delta.sqrMagnitude>.01f)Face(delta,dt);
             }
+            gaze=!safe&&distance<20?feet+Vector3.up*1.35f:(Vector3?)null;
             gaitTime=Mathf.Repeat(gaitTime+ActualSpeed*dt/2.3f*run.length,run.length);
             int state=stagger>0?5:windup>=0?3:ActualSpeed>.05f?2:0;
             float time=state==5?.44f-stagger:state==3?windup:state==2?gaitTime:clock;
@@ -137,7 +150,12 @@ namespace Game
                     ||Physics.SphereCast(from+Vector3.up*.75f,.34f,delta.normalized,out _,step,game.SolidMask,QueryTriggerInteraction.Ignore))break;
                 transform.position=next;travel+=step;remaining=Mathf.Max(0,remaining-step);
             }
-            ActualSpeed=travel/dt;if(travel>0)Face(transform.position-origin,dt);
+            ActualSpeed=travel/dt;
+            // Direction of travel is the horizontal displacement this tick, even
+            // across sharp NavMesh corners. Look-at is limited to the head.
+            Vector3 travelAxis=Vector3.ProjectOnPlane(transform.position-origin,Vector3.up);
+            if(travelAxis.sqrMagnitude>.0000001f)
+                transform.rotation=Quaternion.LookRotation(travelAxis,Vector3.up);
         }
         public void DisposeAnimation(){if(graph.IsValid())graph.Destroy();}
         void OnDestroy()=>DisposeAnimation();

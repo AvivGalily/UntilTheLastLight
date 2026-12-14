@@ -14,6 +14,7 @@ namespace Game
         public float ActualSpeed {get;private set;}
         public float TravelledThisStep {get;private set;}
         public int FootfallsThisStep {get;private set;}
+        public Vector3 LocalTravelDirection {get;private set;}
         public float GaitPhase=>Mathf.Repeat(stepProgress*.5f,1);
         public bool Grounded=>controller.enabled&&controller.isGrounded;
         public float StepLength=>Crouching?1.25f:Sprinting?1.45f:1.1f;
@@ -21,6 +22,17 @@ namespace Game
         public bool invertY, headBob;
         float pitch, verticalSpeed, recovery, bobTime;
         float stepProgress=.5f;
+        const float StepDuration=.27f;
+        float stepTime,stepCooldown;
+        Vector3 stepDirection;
+        public bool Evading=>stepTime>0;
+        public bool BeginDodge(Vector2 move)
+        {
+            if(stepCooldown>0||Crouching||Stamina<.24f||!Grounded)return false;
+            stepDirection=move.sqrMagnitude>.05f?(transform.right*move.x+transform.forward*move.y).normalized:-transform.forward;
+            stepTime=StepDuration;stepCooldown=1.15f;Stamina-=.24f;recovery=.8f;
+            return true;
+        }
         public void Simulate(PlayerTuning tuning, Vector2 move, Vector2 look, bool sprint, bool crouch, float dt)
         {
             if (dt <= 0) return;
@@ -32,7 +44,8 @@ namespace Game
             controller.height = Crouching ? 1.35f : 1.9f;
             controller.center = Vector3.up * controller.height / 2;
             Moving = move.sqrMagnitude > .01f;
-            Sprinting = sprint && Moving && !Crouching && Stamina > .03f;
+            stepCooldown=Mathf.Max(0,stepCooldown-dt);
+            Sprinting = !Evading && sprint && Moving && !Crouching && Stamina > .03f;
             float speed = Crouching ? tuning.crouchSpeed : Sprinting ? tuning.sprintSpeed : tuning.walkSpeed;
             if (Sprinting) { Stamina = Mathf.Max(0, Stamina - dt / tuning.sprintSeconds); recovery = tuning.recoveryDelay; }
             else { recovery -= dt; if (recovery <= 0) Stamina = Mathf.Min(1, Stamina + dt / tuning.refillSeconds); }
@@ -40,9 +53,18 @@ namespace Game
             if (controller.isGrounded && verticalSpeed < 0) verticalSpeed = -2;
             verticalSpeed -= tuning.gravity * dt;
             Vector3 before=transform.position;
-            controller.Move((Vector3.ClampMagnitude(direction, 1) * speed + Vector3.up * verticalSpeed) * dt);
-            Vector3 travelled=transform.position-before;travelled.y=0;TravelledThisStep=travelled.magnitude;ActualSpeed=TravelledThisStep/dt;
-            Moving=move.sqrMagnitude>.01f&&ActualSpeed>.08f;Sprinting=Sprinting&&Moving;
+            Vector3 horizontal=Vector3.ClampMagnitude(direction,1)*speed*dt;
+            if(Evading)
+            {
+                float priorStep=stepTime/StepDuration;
+                stepTime=Mathf.Max(0,stepTime-dt);
+                float after=stepTime/StepDuration;
+                // Integrate a decelerating sidestep through the same swept controller as walking.
+                horizontal=stepDirection*(1.85f*(priorStep*priorStep-after*after));
+            }
+            controller.Move(horizontal+Vector3.up*verticalSpeed*dt);
+            Vector3 travelled=transform.position-before;travelled.y=0;LocalTravelDirection=transform.InverseTransformDirection(travelled.normalized);TravelledThisStep=travelled.magnitude;ActualSpeed=TravelledThisStep/dt;
+            Moving=horizontal.sqrMagnitude>0&&ActualSpeed>.08f;Sprinting=Sprinting&&Moving;
             FootfallsThisStep=0;
             if(Moving&&Grounded)
             {
@@ -60,8 +82,8 @@ namespace Game
         {
             controller.enabled = false; transform.SetPositionAndRotation(position, Quaternion.Euler(0, yaw, 0));
             controller.enabled = true; pitch = verticalSpeed = 0; Stamina = 1;
-            ActualSpeed=TravelledThisStep=0;Moving=Sprinting=Crouching=false;
-            stepProgress=.5f;FootfallsThisStep=0;
+            LocalTravelDirection=Vector3.zero;ActualSpeed=TravelledThisStep=0;Moving=Sprinting=Crouching=false;
+            stepTime=stepCooldown=0;stepProgress=.5f;FootfallsThisStep=0;
             view.transform.localRotation = Quaternion.identity;
         }
     }

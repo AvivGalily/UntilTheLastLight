@@ -15,11 +15,11 @@ namespace Game
         public BloodySurface blood;
         public Animator animator;
         public AnimationClip idle,crawl;
-        Vector3[] restFeet,restBends,anchors,swingStarts;
-        Quaternion[] restFootRotations;
+        Vector3[] restFeet,restBends;
+        readonly GroundedLimb[] contacts=new GroundedLimb[8];
+        float lastYaw,bank;
         Vector3 mouthOffset;
         float[] upperLengths,lowerLengths;
-        bool[] swinging;
         Vector3 previous;
         float phase,opening,blend,idleTime;
         int jaw=-1,biteJaw=-1,solid;
@@ -58,13 +58,14 @@ namespace Game
         {
             if(restFeet==null)
             {
-                restFeet=new Vector3[8];restBends=new Vector3[8];restFootRotations=new Quaternion[8];
-                upperLengths=new float[8];lowerLengths=new float[8];anchors=new Vector3[8];swingStarts=new Vector3[8];swinging=new bool[8];
+                restFeet=new Vector3[8];restBends=new Vector3[8];
+                upperLengths=new float[8];lowerLengths=new float[8];
                 for(int i=0;i<8;i++)
                 {
                     restFeet[i]=transform.InverseTransformPoint(feet[i].position);
                     restBends[i]=transform.InverseTransformVector(shins[i].position-legs[i].position);
-                    restFootRotations[i]=Quaternion.Inverse(transform.rotation)*feet[i].rotation;
+                    contacts[i]=new GroundedLimb(transform,legs[i],shins[i],feet[i],
+                        (i%4)*.405f+(i>=4?.5f:0),.075f,i%4==0?.255f:.193f,restBends[i]);
                     upperLengths[i]=Vector3.Distance(legs[i].position,shins[i].position);
                     lowerLengths[i]=Vector3.Distance(shins[i].position,feet[i].position);
                 }
@@ -84,7 +85,8 @@ namespace Game
         void ResetContacts()
         {
             if(restFeet==null)return;
-            for(int i=0;i<8;i++){anchors[i]=Ground(transform.TransformPoint(restFeet[i]));swingStarts[i]=anchors[i];swinging[i]=false;}
+            lastYaw=transform.eulerAngles.y;bank=0;
+            foreach(var leg in contacts)leg?.Reset();
         }
         Vector3 Ground(Vector3 p)
         {
@@ -114,8 +116,8 @@ namespace Game
             for(int i=0;i<8;i++)
             {
                 Vector3 target=transform.TransformPoint(restFeet[i]);
-                if(!feeding)target+=transform.up*(i<2?.8f:.4f)+transform.forward*(i<2?.55f:-.35f);
-                else{target=Ground(target);if(i<2)target=contact.HasValue?contact.Value+transform.right*(i==0?-.29f:.29f)+Vector3.forward*.18f-Vector3.up*.05f:transform.position+transform.right*(i==0?-.45f:.45f)+transform.forward*1.1f+Vector3.up*.28f;}
+                if(!feeding)target+=transform.up*(i%4==0?.8f:.4f)+transform.forward*(i%4==0?.55f:-.35f);
+                else{target=Ground(target);if(i%4==0)target=contact.HasValue?contact.Value+transform.right*(i==0?-.29f:.29f)+Vector3.forward*.18f-Vector3.up*.05f:transform.position+transform.right*(i==0?-.45f:.45f)+transform.forward*1.1f+Vector3.up*.28f;}
                 var hip=legs[i].position;var knee=SolveJoint(hip,target,transform.TransformVector(restBends[i]),upperLengths[i],lowerLengths[i]);
                 legs[i].rotation=Quaternion.FromToRotation(shins[i].position-hip,knee-hip)*legs[i].rotation;
                 shins[i].rotation=Quaternion.FromToRotation(feet[i].position-shins[i].position,target-shins[i].position)*shins[i].rotation;
@@ -131,7 +133,7 @@ namespace Game
             opening=cycle<.30f?Mathf.Lerp(.22f,1,cycle/.30f):cycle<.52f?Mathf.Lerp(1,.05f,(cycle-.30f)/.22f):cycle<.78f?.05f:Mathf.Lerp(.05f,.22f,(cycle-.78f)/.22f);
             ApplyMouth(true);
             // The front limbs brace beside the player's shoulders during the close bite.
-            for(int i=0;i<2;i++)
+            for(int i=0;i<8;i+=4)
             {
                 Vector3 target=contact+transform.right*(i==0?-.36f:.36f)-Vector3.up*.18f;
                 var hip=legs[i].position;var knee=SolveJoint(hip,target,transform.TransformVector(restBends[i]),upperLengths[i],lowerLengths[i]);
@@ -161,50 +163,30 @@ namespace Game
             if(movement.magnitude>3){movement=Vector3.zero;ResetContacts();}
             float speed=Mathf.Min(6,movement.magnitude/dt);
             blend=Mathf.MoveTowards(blend,Mathf.Clamp01(speed/.3f),dt*5);
-            float stride=Mathf.Lerp(.52f,.95f,Mathf.Clamp01(speed/4.5f));
-            float frequency=speed/stride;
+            float turn=Mathf.DeltaAngle(lastYaw,transform.eulerAngles.y);lastYaw=transform.eulerAngles.y;
+            if(Mathf.Abs(turn)>85){ResetContacts();turn=0;}
+            bank=Mathf.Lerp(bank,Mathf.Clamp(turn/(dt*140),-1,1),1-Mathf.Exp(-dt*9));
+            float stride=Mathf.Lerp(1.03f,1.87f,Mathf.Clamp01(speed/4.5f));
+            float frequency=(speed+Mathf.Abs(turn)*.009f/dt)/stride;
             phase=Mathf.Repeat(phase+dt*frequency,1);idleTime+=dt;
             idlePose.SetTime(Mathf.Repeat(idleTime,idle.length));crawlPose.SetTime(phase*crawl.length);
             mixer.SetInputWeight(0,1-blend);mixer.SetInputWeight(1,blend);graph.Evaluate(0);
-            if(head)head.localRotation*=Quaternion.Euler(2*Mathf.Sin(idleTime*1.3f),0,Mathf.Sin(idleTime*.61f)*(brain.Distance<12?9:3));
+            float wave=phase*Mathf.PI*2;
+            float load=brain.Attack.WindingUp?Mathf.Sin(Mathf.Clamp01(brain.Attack.WindupElapsed/brain.WindupDuration)*Mathf.PI):0;
+            if(body)body.localPosition=new Vector3(.044f*Mathf.Sin(wave)*blend+.061f*bank,
+                -.044f*Mathf.Cos(wave*2)*blend+.019f*Mathf.Sin(idleTime*2.5f)-.15f*load,-.16f*load);
+            if(head)
+            {
+                float listen=Mathf.Pow(Mathf.Max(0,Mathf.Sin(idleTime*1.84f)),8)*(brain.Attack.WindingUp?0:1);
+                head.localRotation*=Quaternion.Euler(2*Mathf.Sin(idleTime*1.3f)-listen*6,listen*8+bank*14,
+                    Mathf.Sin(idleTime*.61f)*(brain.Distance<12?9:3)-listen*12);
+            }
             opening=brain.Attack.WindingUp?BiteOpening(brain.Attack.WindupElapsed/brain.WindupDuration):
                 Mathf.MoveTowards(opening,DesiredOpening(brain.Distance,false),dt*1.6f);
             ApplyMouth(brain.Attack.WindingUp);
             for(int i=0;i<8;i++)
             {
-                float cycle=Mathf.Repeat(phase+(i%2==0?0:.5f)+(i>=4?.5f:0),1);
-                bool swing=speed>.05f&&cycle>=.62f;
-                Vector3 resting=Ground(transform.TransformPoint(restFeet[i]));
-                if(speed<.05f)
-                {
-                    // Gentle settling stops abrupt snapping when the AI becomes watchful.
-                    anchors[i]=Vector3.MoveTowards(anchors[i],resting,dt*.35f);swing=false;
-                }
-                if(swing&&!swinging[i])swingStarts[i]=anchors[i];
-                Vector3 target;
-                if(swing)
-                {
-                    float t=(cycle-.62f)/.38f;
-                    Vector3 landing=resting+transform.forward*stride*.26f;
-                    target=Vector3.Lerp(swingStarts[i],landing,Mathf.SmoothStep(0,1,t));
-                    target.y+=Mathf.Sin(t*Mathf.PI)*(i%4==0?.13f:.18f);
-                }
-                else
-                {
-                    if(swinging[i])anchors[i]=Ground(resting+transform.forward*stride*.26f);
-                    target=anchors[i];
-                }
-                swinging[i]=swing;
-                // Pull wide feet in beside walls and trunks, without changing navigation.
-                Vector3 hip=legs[i].position;Vector3 reach=target-hip;
-                if(Physics.SphereCast(hip,.025f,reach.normalized,out var obstruction,reach.magnitude,solid,QueryTriggerInteraction.Ignore)
-                    &&obstruction.normal.y<.55f)target=obstruction.point+obstruction.normal*.055f;
-                float maxReach=upperLengths[i]+lowerLengths[i]-.001f;
-                if(Vector3.Distance(hip,target)>maxReach)target=hip+(target-hip).normalized*maxReach;
-                Vector3 knee=SolveJoint(hip,target,transform.TransformVector(restBends[i]),upperLengths[i],lowerLengths[i]);
-                legs[i].rotation=Quaternion.FromToRotation(shins[i].position-hip,knee-hip)*legs[i].rotation;
-                shins[i].rotation=Quaternion.FromToRotation(feet[i].position-shins[i].position,target-shins[i].position)*shins[i].rotation;
-                feet[i].rotation=transform.rotation*restFootRotations[i];
+                contacts[i].Step(dt,phase,stride,Mathf.Clamp(frequency,1.2f,4.5f),.43f,19,true);
             }
             if(blood)blood.Refresh();
         }

@@ -32,7 +32,7 @@ namespace Game.Tests
             {
                 var s=new SaveData{schemaVersion=5,checkpoint="Old circuit",charge=44,powerOn=true,completed=completed,documents=new string[0],pickups=new ItemRecord[0]};
                 string path=Path.Combine(folder,"save.json");File.WriteAllText(path,JsonUtility.ToJson(s));var loaded=new SaveService(path).Load(out _);
-                Assert.That(loaded.schemaVersion,Is.EqualTo(6));Assert.That(loaded.gateKey,Is.EqualTo(completed));Assert.That(loaded.gateUnlocked,Is.EqualTo(completed));Assert.That(loaded.research.phase,Is.EqualTo(completed?5:0));SaveService.Validate(loaded);
+                Assert.That(loaded.schemaVersion,Is.EqualTo(7));Assert.That(loaded.gateKey,Is.EqualTo(completed));Assert.That(loaded.gateUnlocked,Is.EqualTo(completed));Assert.That(loaded.research.phase,Is.EqualTo(completed?5:0));SaveService.Validate(loaded);
             }
             finally{Directory.Delete(folder,true);}
         }

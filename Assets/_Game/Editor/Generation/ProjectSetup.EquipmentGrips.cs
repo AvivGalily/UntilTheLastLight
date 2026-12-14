@@ -35,6 +35,13 @@ namespace Game.Editor
                     var hand=ForestArt.Model(i==0?"player_flashlight_hand_01":"player_axe_hand_01",new Vector3(i==0?-.3f:.3f,-.25f,.48f),Quaternion.Euler(35,i==0?-15:15,i==0?-22:22),g.player.view.transform);
                     g.deathSequence.defensiveHands[i]=hand.transform;hand.SetActive(false);AttachBodyArm(hand.transform,g.player.view,i==0);
                 }
+                if(g.intro&&g.intro.vehicle)
+                {
+                    var vehicle=g.intro.vehicle;
+                    vehicle.hands.wheel.localRotation=Quaternion.Euler(18,0,0);
+                    UnityEngine.Object.DestroyImmediate(vehicle.hands.driver.gameObject);
+                    InstallDriver(vehicle,vehicle.transform);
+                }
                 ConfigurePlayerShadowLights(g);
                 foreach(var arm in g.player.hand.GetComponentsInChildren<FirstPersonArm>(true))
                 {
@@ -46,6 +53,18 @@ namespace Game.Editor
                 }
                 PrefabUtility.SaveAsPrefabAsset(g.player.gameObject,Root+"/Prefabs/Player.prefab");
                 EditorSceneManager.SaveScene(g.gameObject.scene);
+            }
+            // Update the prefab in isolation to preserve its local waypoints and mirror.
+            string vehiclePath=Root+"/Prefabs/HunterVehicle.prefab";
+            if(AssetDatabase.LoadAssetAtPath<GameObject>(vehiclePath))
+            {
+                var vehicle=PrefabUtility.LoadPrefabContents(vehiclePath);
+                try
+                {
+                    GripBindings.Refresh(vehicle);
+                    PrefabUtility.SaveAsPrefabAsset(vehicle,vehiclePath);
+                }
+                finally{PrefabUtility.UnloadPrefabContents(vehicle);}
             }
             AssetDatabase.SaveAssets();Debug.Log("EQUIPMENT GRIPS INSTALLED: anatomical overhand assets and rebound shoulder/elbow/wrist targets.");
         }

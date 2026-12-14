@@ -47,7 +47,7 @@ namespace Game.Editor
             for(int n=0;n<layerNames.Length;n++) tags.FindProperty("layers").GetArrayElementAtIndex(8+n).stringValue=layerNames[n];
             tags.ApplyModifiedPropertiesWithoutUndo();
             PlayerSettings.companyName="Blackpine Studio";PlayerSettings.productName="Until the Last Light";
-            PlayerSettings.bundleVersion="0.14.2";PlayerSettings.defaultScreenWidth=1600;PlayerSettings.defaultScreenHeight=900;
+            PlayerSettings.bundleVersion="0.16.1";PlayerSettings.defaultScreenWidth=1600;PlayerSettings.defaultScreenHeight=900;
             PlayerSettings.fullScreenMode=FullScreenMode.FullScreenWindow;PlayerSettings.resizableWindow=true;PlayerSettings.runInBackground=false;
             PlayerSettings.SetScriptingBackend(UnityEditor.Build.NamedBuildTarget.Standalone,ScriptingImplementation.Mono2x);
             PlayerSettings.SetApiCompatibilityLevel(UnityEditor.Build.NamedBuildTarget.Standalone,ApiCompatibilityLevel.NET_Standard);
@@ -130,7 +130,7 @@ namespace Game.Editor
             var move=map.AddAction("Move",InputActionType.Value);move.expectedControlType="Vector2";
             move.AddCompositeBinding("2DVector").With("Up","<Keyboard>/w").With("Down","<Keyboard>/s").With("Left","<Keyboard>/a").With("Right","<Keyboard>/d");
             map.AddAction("Look",InputActionType.Value,"<Mouse>/delta").expectedControlType="Vector2";
-            string[,] bindings={{"Sprint","<Keyboard>/leftShift"},{"Crouch","<Keyboard>/leftCtrl"},{"Interact","<Keyboard>/e"},{"Flashlight","<Keyboard>/f"},{"Boost","<Mouse>/rightButton"},{"Reload","<Keyboard>/t"},{"Journal","<Keyboard>/j"},{"Map","<Keyboard>/m"}};
+            string[,] bindings={{"Dodge","<Keyboard>/space"},{"Sprint","<Keyboard>/leftShift"},{"Crouch","<Keyboard>/leftCtrl"},{"Interact","<Keyboard>/e"},{"Flashlight","<Keyboard>/f"},{"Boost","<Mouse>/rightButton"},{"Reload","<Keyboard>/t"},{"Journal","<Keyboard>/j"},{"Map","<Keyboard>/m"}};
             for(int i=0;i<bindings.GetLength(0);i++)map.AddAction(bindings[i,0],InputActionType.Button,bindings[i,1]);
             map.AddAction("Attack",InputActionType.Button,"<Mouse>/leftButton");
             map.AddAction("EquipAxe",InputActionType.Button,"<Keyboard>/1").AddBinding("<Keyboard>/numpad1");
@@ -188,7 +188,7 @@ namespace Game.Editor
             if(!mechanics){session.ambience=CreateForestAmbience();session.atmosphere=CreateForestAtmosphere(player.view);session.researchSpecimen=UnityEngine.Object.FindFirstObjectByType<ResearchSpecimen>();}
             WireCombat(session,mechanics);
             if(!mechanics)WireLivingForest(session);
-            WireNorton(session,mechanics);if(!mechanics)AddCabinGateLock(session);session.items=items.ToArray();ConfigurePlayerShadowLights(session);
+            WireNorton(session,mechanics);if(!mechanics){AddCabinGateLock(session);CreateCemetery(session);}session.items=items.ToArray();ConfigurePlayerShadowLights(session);
             PrefabUtility.SaveAsPrefabAsset(player.gameObject,Root+"/Prefabs/Player.prefab");
             var spawn=new GameObject("checkpoint_ranger_cabin").transform;spawn.position=start;session.cabinSpawn=spawn;
             var points=new List<Transform>();

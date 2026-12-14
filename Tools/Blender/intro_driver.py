@@ -80,7 +80,7 @@ for ob in list(bpy.context.scene.objects):
         for v in ob.data.vertices:v.co+=v.normal*.014
     else:ob.name='Driver boots'
     H.activate(ob)
-    mod=ob.modifiers.new('Rounded anatomical contours','SUBSURF');mod.levels=1
+    mod=ob.modifiers.new('Rounded anatomical contours','SUBSURF');mod.levels=2 if 'anatomical' in ob.name else 1
     # Subdivide in the existing bind/rest space, before posing the armature.
     while ob.modifiers.find(mod.name)>0:bpy.ops.object.modifier_move_up(modifier=mod.name)
     bpy.ops.object.modifier_apply(modifier=mod.name)
@@ -97,7 +97,11 @@ for side in ('L','R'):
     # Map independent native hands onto mirrored radial/tangent frames.
     # Both palms face the wheel; both thumb sides face into its opening.
     source=Matrix((outward,axis,outward.cross(axis))).transposed()
-    destination=Matrix((radial,tangent,radial.cross(tangent))).transposed()
+    # Wrap from the driver's side, not flat across the wheel.  The centre
+    # stays on the rim while the heel of the palm moves towards the driver.
+    depth=point((0,-math.sin(math.radians(18)),math.cos(math.radians(18))))
+    reach=(radial*.49+depth*.872).normalized()
+    destination=Matrix((reach,tangent,reach.cross(tangent))).transposed()
     rotation=destination@source.inverted()
     assert rotation.determinant()>.999,'A hand was reflected instead of rotated'
     m=wrist.matrix.copy()
@@ -126,10 +130,13 @@ for side in ('L','R'):
 for ob in list(bpy.context.scene.objects):
     if ob.type=='MESH':
         for mod in list(ob.modifiers):
-            if mod.type=='ARMATURE':H.activate(ob);bpy.ops.object.modifier_apply(modifier=mod.name)
+            if mod.type=='ARMATURE':
+                mod.use_deform_preserve_volume=True
+                H.activate(ob);bpy.ops.object.modifier_apply(modifier=mod.name)
 H.activate(rig);bpy.ops.object.mode_set(mode='POSE');bpy.ops.pose.armature_apply(selected=False);bpy.ops.object.mode_set(mode='OBJECT')
 for ob in list(bpy.context.scene.objects):
     if ob.type=='MESH':mod=ob.modifiers.new('Anatomical driver skeleton','ARMATURE');mod.object=rig
+bpy.context.preferences.filepaths.save_version=0
 save('intro_driver_01',False)
 (H.ROOT/'ArtSource/IntroDriverPose.json').write_text(json.dumps({'source':'intro_tyler_01.blend','license':'retained CC0 MakeHuman anatomy/clothes; healthy IntroSkin0','mirrored_joint_error_m':mirror_error,'hands':receipt},indent=2)+'\n')
 print('SEATED DRIVER',json.dumps(receipt),flush=True)

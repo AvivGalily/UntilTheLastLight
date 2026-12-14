@@ -27,11 +27,20 @@ namespace Game
         {
             if(dt<=0)return;
             if(!game.State.Running){if(insects){insects.Stop();insects.volume=0;}return;}
+            if(game.cemetery&&game.cemetery.Underground)
+            {
+                if(insects&&insects.isPlaying)insects.Stop();
+                if(birds&&birds.isPlaying)birds.Stop();
+                if(frogs&&frogs.isPlaying)frogs.Stop();
+                if(leaves&&leaves.isPlaying)leaves.Stop();
+                return;
+            }
             if(rng==null)ResetSequence(game.tuning.seed);ActiveTime+=dt;
             Vector3 eyes=game.player.view.transform.position;
             indoor=Mathf.MoveTowards(indoor,ForestLayout.InBuilding(eyes)?1:0,dt*.8f);
             float threat=game.monster.HasSpawned?HorrorAudio.Proximity(game.monster.Distance,game.IsSafe):0;
-            float target=(game.monster.warningSource&&game.monster.warningSource.isPlaying) ? .12f : Mathf.Lerp(1,.28f,threat);
+            threat=Mathf.Max(threat,game.Combat.Pressure);
+            float target=(game.Combat.Incoming||game.monster.warningSource&&game.monster.warningSource.isPlaying) ? .12f : Mathf.Lerp(1,.28f,threat);
             gain=Mathf.MoveTowards(gain,target,dt*3);
             float level=gain*Mathf.Lerp(1,.38f,indoor);
             float zone=CricketZone(eyes);

@@ -13,7 +13,23 @@ namespace Game
         public SaveService(string path) { Path = path; }
         public static void Validate(SaveData s)
         {
-            if (s == null || s.schemaVersion<1||s.schemaVersion>6) throw new InvalidDataException("Unsupported or missing save version.");
+            if (s == null || s.schemaVersion<1||s.schemaVersion>7) throw new InvalidDataException("Unsupported or missing save version.");
+            var w=s.watch;
+            if(w!=null&&(w.victory&&(!w.reached||!s.completed)||w.reached&&(!s.cryptUnlocked||!s.gateUnlocked)
+                ||!float.IsFinite(w.seconds)||w.seconds<0||w.shots<0||w.hits<0||w.hits>w.shots||w.kills<0||w.skeletonKills<0||w.skeletonKills>w.hits
+                ||w.recovered<0||w.wounds<w.recovered||w.wounds-w.recovered>NightCircle.MaxHearts||w.lights<0))
+                throw new InvalidDataException("Invalid north gate encounter.");
+            if(!float.IsFinite(s.swordRecovery)||s.swordRecovery<0||s.swordRecovery>5)throw new InvalidDataException("Invalid sword wound window.");
+            if(s.schemaVersion>=7)
+            {
+                var c=s.crypt;
+                if(c==null||c.boss==null||c.enemies==null||c.enemies.Length>8||!float.IsFinite(c.slide)||c.slide<0||c.slide>CemeteryLayout.SlideSeconds
+                    ||!c.activated&&c.slide!=0||!float.IsFinite(c.spawnTimer)||c.spawnTimer<0||c.spawnTimer>60||!float.IsFinite(c.summonTimer)||c.summonTimer<0||c.summonTimer>60
+                    ||c.sequence<0||c.sequence>1000000||s.cryptKey&&c.boss.health!=0||s.cryptUnlocked&&(!s.cryptKey||!s.powerOn)||s.completed&&!s.cryptUnlocked)
+                    throw new InvalidDataException("Invalid cemetery progress or second gate lock.");
+                ValidateSkeleton(c.boss,8);foreach(var enemy in c.enemies)ValidateSkeleton(enemy,2);
+                if(c.bossAwake&&c.boss.phase<2||!c.bossAwake&&c.boss.phase!=0)throw new InvalidDataException("Invalid crypt guardian phase.");
+            }
             if(s.schemaVersion>=6)
             {
                 var r=s.research;
@@ -39,6 +55,15 @@ namespace Game
                 ids.Clear();foreach(var id in s.deadWolves)if(string.IsNullOrEmpty(id)||!ids.Add(id))throw new InvalidDataException("Invalid wolf identity.");
             }
         }
+        static void ValidateSkeleton(SkeletonSave s,int max)
+        {
+            if(s==null||s.phase<0||s.phase>3||s.health<0||s.health>max||(s.health==0)!=(s.phase==3)
+                ||s.phase==0&&s.health!=max||!float.IsFinite(s.elapsed)||s.elapsed<0||s.elapsed>1000000
+                ||!float.IsFinite(s.x)||!float.IsFinite(s.y)||!float.IsFinite(s.z)||!float.IsFinite(s.yaw)
+                ||Math.Abs(s.x)>1000||Math.Abs(s.y)>100||Math.Abs(s.z)>1000
+                ||!float.IsFinite(s.fireCooldown)||s.fireCooldown<0||s.fireCooldown>4)
+                throw new InvalidDataException("Invalid crypt skeleton state.");
+        }
         SaveData Read(string path)
         {
             string json = File.ReadAllText(path);
@@ -54,6 +79,16 @@ namespace Game
                 s.research=new ResearchSave();s.gateKey=s.gateUnlocked=s.completed;s.aquaticRecovery=0;
                 if(s.completed){s.research.phase=5;s.research.health=0;}
                 s.schemaVersion=6;
+            }
+            if(s.schemaVersion==6)
+            {
+                s.crypt=new CryptSave();s.cryptKey=s.cryptUnlocked=s.completed;
+                if(s.completed)
+                {
+                    s.crypt.activated=s.crypt.bossAwake=true;s.crypt.slide=CemeteryLayout.SlideSeconds;
+                    var point=CemeteryLayout.BossPoint;s.crypt.boss=new SkeletonSave{phase=3,health=0,elapsed=2,x=point.x,y=point.y,z=point.z};
+                }
+                s.schemaVersion=7;
             }
             return s;
         }
@@ -80,7 +115,14 @@ namespace Game
                 bool valid = false;
                 try { Read(Path); valid = true; } catch (Exception e) when (e is IOException || e is ArgumentException || e is InvalidDataException) { }
                 // Never replace a healthy backup with a corrupt primary.
-                File.Replace(temp, Path, valid ? Path + ".bak" : null);
+                // A Windows file watcher may briefly hold the old checkpoint.
+                // Retry only the atomic replacement. Never delete the old save.
+                for(int attempt=0;;attempt++)
+                {
+                    try { File.Replace(temp,Path,valid?Path+".bak":null);break; }
+                    catch(IOException) when(attempt<4&&File.Exists(temp)&&File.Exists(Path))
+                    { System.Threading.Thread.Sleep(8<<attempt); }
+                }
             }
             else File.Move(temp, Path);
         }
